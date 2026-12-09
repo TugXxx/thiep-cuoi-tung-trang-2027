@@ -1,0 +1,174 @@
+'use strict';
+(() => {
+  const data = window.WEDDING_DATA || {};
+  const $ = id => document.getElementById(id);
+  const groom = String(data.groomName || 'Chú rể');
+  const bride = String(data.brideName || 'Cô dâu');
+  const invitationDate = data.receptionDate || data.weddingDate || '2027-03-18';
+  document.querySelectorAll('[data-groom]').forEach(el => { el.textContent = groom; });
+  document.querySelectorAll('[data-bride]').forEach(el => { el.textContent = bride; });
+  const named = groom !== 'Chú rể' && bride !== 'Cô dâu';
+  if (named) {
+    document.title = `${groom} & ${bride} | Thiệp mời 18.03.2027`;
+    document.querySelector('meta[property="og:title"]').content = `${groom} & ${bride} | Mời tiệc 18.03.2027`;
+  }
+  const guest = new URLSearchParams(location.search).get('to');
+  if (guest && guest.trim()) $('guest-name').textContent = guest.trim().slice(0, 90);
+  if (data.venueLabel) $('venue-label').textContent = data.venueLabel;
+  if (data.province) $('venue-province').textContent = data.province;
+  if (data.address) $('venue-address').textContent = data.address;
+  if (data.receptionTime) {
+    $('venue-time').textContent = `Đón khách: ${data.receptionTime}`;
+    $('venue-time').hidden = false;
+    $('venue-time-note').hidden = true;
+  }
+  for (const side of ['groom', 'bride']) {
+    const place = data.locations && data.locations[side];
+    if (!place) continue;
+    if (typeof place.mapUrl === 'string' && /^https:\/\//.test(place.mapUrl)) $('map-' + side).href = place.mapUrl;
+    if (Number.isFinite(place.latitude) && Number.isFinite(place.longitude)) {
+      $('coordinates-' + side).textContent = `${place.latitude}, ${place.longitude}`;
+    }
+  }
+  if (data.rsvpUrl) $('rsvp-external').href = data.rsvpUrl;
+  if ($('rsvp-frame')) {
+    if (data.rsvpEmbedUrl) $('rsvp-frame').src = data.rsvpEmbedUrl;
+    $('rsvp-frame').addEventListener('load', () => { $('form-loading').hidden = true; });
+  }
+
+  const motionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add('js-ready');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
+    }), { threshold: .08 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    const mobileBar = document.querySelector('.mobile-rsvp');
+    const hiddenSections = new Set();
+    const rsvpObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if(entry.isIntersecting) hiddenSections.add(entry.target); else hiddenSections.delete(entry.target); });
+      mobileBar.classList.toggle('is-hidden', hiddenSections.size > 0);
+    }, { threshold: .1 });
+    rsvpObserver.observe($('rsvp'));
+    rsvpObserver.observe($('love-game'));
+  } else document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-visible'));
+
+  let opened = false;
+  const cover = $('opening');
+  const content = $('page-content');
+  function openInvitation() {
+    if (opened) return;
+    opened = true;
+    // Start inside the guest's click/key gesture, before the envelope animation.
+    if (window.WeddingMusic) window.WeddingMusic.start();
+    cover.classList.add('is-opening');
+    window.setTimeout(() => {
+      cover.classList.add('is-open');
+      cover.setAttribute('aria-hidden', 'true');
+      content.inert = false;
+      document.body.classList.remove('cover-open');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      $('hero-title').setAttribute('tabindex', '-1');
+      $('hero-title').focus({ preventScroll: true });
+      window.setTimeout(() => { cover.hidden = true; }, motionReduced ? 0 : 650);
+    }, motionReduced ? 0 : 650);
+  }
+  if (location.hash) {
+    opened = true; cover.hidden = true; cover.setAttribute('aria-hidden', 'true');
+    if (window.WeddingMusic) window.WeddingMusic.showControl();
+  } else {
+    content.inert = true;
+    document.body.classList.add('cover-open');
+    $('open-invitation').focus({ preventScroll: true });
+  }
+  $('open-invitation').addEventListener('click', openInvitation);
+  $('open-invitation-text').addEventListener('click', openInvitation);
+  cover.addEventListener('keydown', event => {
+    if (event.key === 'Escape') openInvitation();
+    if (event.key === 'Tab') {
+      const first = $('open-invitation'); const last = $('open-invitation-text');
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+  });
+
+  function daysUntil(dateText, now = new Date()) {
+    const date = new Date(`${dateText}T00:00:00+07:00`);
+    if (Number.isNaN(date.getTime())) return null;
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: data.timeZone || 'Asia/Ho_Chi_Minh', year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(now);
+    const p = Object.fromEntries(parts.map(v => [v.type, v.value]));
+    const [y,m,d] = dateText.split('-').map(Number);
+    return Math.round((Date.UTC(y,m-1,d) - Date.UTC(+p.year,+p.month-1,+p.day)) / 86400000);
+  }
+  const remaining = daysUntil(invitationDate);
+  if (remaining > 0) {
+    $('countdown').replaceChildren(document.createTextNode('Chỉ còn '));
+    const strong = document.createElement('strong'); strong.textContent = `${remaining} ngày`;
+    $('countdown').append(strong, document.createTextNode(' đến ngày mời tiệc.'));
+  } else if (remaining === 0) $('countdown').textContent = 'Hôm nay là ngày mời tiệc. Hẹn gặp bạn!';
+  else if (remaining !== null) $('countdown').textContent = 'Cảm ơn bạn đã là một phần của ngày hạnh phúc.';
+
+  function escapeCalendar(value) { return String(value).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;'); }
+  function calendarText() {
+    const [y,m,d] = invitationDate.split('-').map(Number);
+    const next = new Date(Date.UTC(y,m-1,d+1)).toISOString().slice(0,10).replace(/-/g,'');
+    const date = invitationDate.replace(/-/g,'');
+    const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+    return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ngay Chung Doi//Wedding Invitation//VI','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:reception-${date}@invitation.local`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${date}`,`DTEND;VALUE=DATE:${next}`,`SUMMARY:${escapeCalendar(`Tiệc cưới ${groom} và ${bride}`)}`,`LOCATION:${escapeCalendar(data.address || data.province || 'Thanh Hóa')}`,`DESCRIPTION:${escapeCalendar('Mời tiệc 18/03/2027 (11/02 năm Đinh Mùi âm lịch). Lễ thành hôn 19/03/2027 (12/02 năm Đinh Mùi âm lịch). Giờ đón khách theo thiệp. Xác nhận tham dự: ' + (data.rsvpUrl || ''))}`,'END:VEVENT','END:VCALENDAR',''].join('\r\n');
+  }
+  $('calendar-link').addEventListener('click', event => {
+    event.preventDefault();
+    const file = new Blob(['\uFEFF', calendarText()], {type:'text/calendar;charset=utf-8'});
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a'); a.href = url; a.download = 'tiec-cuoi-tung-trang-18-03-2027.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  if (Array.isArray(data.gallery) && data.gallery.length) {
+    for (const [i, item] of data.gallery.entries()) {
+      if (!item || typeof item.src !== 'string') continue;
+      const frame = document.createElement('figure');
+      frame.className = 'gallery-frame';
+      if (item.src.trim()) {
+        const image = document.createElement('img'); image.src = item.src;
+        image.alt = item.alt || `Ảnh cưới của ${groom} và ${bride}, ảnh ${i+1}`;
+        image.style.objectPosition = item.position || '50% 50%';
+        image.loading = 'lazy'; image.decoding = 'async'; frame.appendChild(image);
+      } else {
+        frame.classList.add('gallery-placeholder');
+        frame.setAttribute('aria-label', 'Khung ảnh cưới, sẽ bổ sung ảnh sau');
+        const ornament = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        ornament.setAttribute('aria-hidden', 'true');
+        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        use.setAttribute('href', '#rings'); ornament.appendChild(use);
+        const title = document.createElement('span'); title.className = 'gallery-slot-title';
+        title.textContent = item.label || 'Một ngày chung đôi';
+        const note = document.createElement('span'); note.className = 'gallery-slot-note';
+        note.textContent = 'Ảnh cưới sẽ sớm có mặt';
+        frame.append(ornament, title, note);
+      }
+      $('gallery-grid').appendChild(frame);
+    }
+    $('gallery-section').hidden = $('gallery-grid').children.length === 0;
+    if (data.gallery.every(item => item && item.src && item.src.trim())) {
+      document.querySelector('#gallery-section .section-heading > p').hidden = true;
+    }
+  } else $('gallery-section').hidden = true;
+
+  document.querySelectorAll('[data-copy-account]').forEach(button => {
+    const originalLabel = button.textContent;
+    button.addEventListener('click', async () => {
+      const number = button.dataset.copyAccount;
+      try {
+        await navigator.clipboard.writeText(number);
+        button.textContent = 'Đã sao chép';
+        document.getElementById('gift-copy-status').textContent = 'Đã sao chép số tài khoản.';
+        window.setTimeout(() => { button.textContent = originalLabel; }, 2200);
+      } catch (_) {
+        document.getElementById('gift-copy-status').textContent = 'Bạn có thể chạm giữ số tài khoản để sao chép.';
+      }
+    });
+  });
+  window.WeddingUtils = Object.freeze({ daysUntil, calendarText });
+})();

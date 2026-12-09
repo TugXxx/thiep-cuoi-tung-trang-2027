@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Ngay Chung Doi//Wedding Invitation//VI
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+DTSTAMP:20261209T090000Z
+UID:reception-20270318@invitation.local
+DTSTART;VALUE=DATE:20270318
+DTEND;VALUE=DATE:20270319
+SUMMARY:Tiệc cưới Nguyễn Tùng và Lê Trang
+LOCATION:Thôn Đại Lộc\, xã Triệu Lộc\, tỉnh Thanh Hóa
+DESCRIPTION:Mời tiệc 18/03/2027 (11/02 năm Đinh Mùi âm lịch). Lễ thành hôn 19/03/2027 (12/02 năm Đinh Mùi âm lịch). Xác nhận tham dự tại https://forms.gle/5yDSejiBubwcPyCY9
+END:VEVENT
+END:VCALENDAR
