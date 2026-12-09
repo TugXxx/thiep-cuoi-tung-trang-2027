@@ -215,7 +215,7 @@
     setText('runner-best',best);
     setText('runner-passed',`${engine.passed} chướng ngại đã né`);
     setText('runner-speed',`Tốc độ ${Math.round(engine.speed)} / 1000`);
-    setText('runner-beer-status',engine.beerPowered?`Phá đá ${Math.max(0,engine.beerUntil-engine.time).toFixed(1)} giây`:'');
+    setText('runner-beer-status',engine.rockCharges ? `Phá đá ×${engine.rockCharges}` : '');
     const warning=engine.cue();
     const object=warning?.type==='broom'?'Chổi':warning?.type==='slipper'?'Dép':warning?.type==='bush'?'Bụi cây':'Đá';
     const warningText=warning?(warning.action==='duck'?(warning.urgent?`${object} phía sau! Cúi xuống!`:`Chan sắp ném ${object.toLowerCase()}!`):`${object} phía trước! ${warning.urgent?'Nhảy qua!':'Chuẩn bị nhảy!'}`):'';

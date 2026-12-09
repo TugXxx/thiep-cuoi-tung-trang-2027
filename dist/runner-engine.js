@@ -10,7 +10,7 @@
     tick:1/120, baseSpeed:150, speedEvery:3.75, speedStep:.1, maxLevel:57, maxSpeed:1000,
     jumpVelocity:660, gravity:1320, jumpDuration:1, duckDuration:.9,
     recovery:.32, windup:.55, seed:0x20270319,
-    beerDuration:3,beerIntervalMin:500,beerIntervalMax:1000
+    beerIntervalMin:500,beerIntervalMax:1000
   });
   const TYPES = ['rock','broom','bush','slipper'];
   const overlap = (a,b) => a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
@@ -88,7 +88,7 @@
       this.jumpAt=-Infinity;this.duckUntil=0;this.cause='';
       this.jumpDuration=RULES.jumpDuration;this.jumpPace=1;
       this.hazards=[];this.queue=[];this.warning=null;this.previousPlan=null;
-      this.pickups=[];this.beerUntil=0;this.beersCollected=0;
+      this.pickups=[];this.rockCharges=0;
       this.rng=this.seed;this.lastArrival=4;
       this.nextBeerDistance=this.beerInterval();
       this.planAhead();
@@ -115,7 +115,6 @@
     get speedPercent() {return Math.round(this.speed/RULES.baseSpeed*100);}
     get brideX() {return this.heroX-this.gap;}
     get ducking() {return this.lift===0&&this.duckTime>0;}
-    get beerPowered() {return this.time<this.beerUntil;}
     beerInterval() {
       return RULES.beerIntervalMin + this.random() * (RULES.beerIntervalMax - RULES.beerIntervalMin);
     }
@@ -167,7 +166,7 @@
         if(item.taken||this.time<item.spawnAt)continue;
         item.x=positionAt({air:false,arrival:item.arrival,flightSpeed:0},this.time);
         const box={x:item.x-13,y:-45,w:26,h:42};
-        if(overlap(this.playerBox(),box)){item.taken=true;this.beersCollected++;this.beerUntil=this.time+RULES.beerDuration;}
+        if(overlap(this.playerBox(),box)){item.taken=true;this.rockCharges++;}
         else if(item.x<-60)item.taken=true;
       }
       this.pickups=this.pickups.filter(item=>!item.taken||this.time<item.arrival+.1);
@@ -182,16 +181,19 @@
           const separation=h.x-this.brideX;
           if(Math.abs(separation)<67)this.brideLift=Math.max(this.brideLift,58*Math.cos(separation/67*Math.PI/2));
         }
-        if(!h.passed&&h.type==='rock'&&this.beerPowered){
-          if(h.x+h.w/2<this.heroX-26){h.passed=true;this.passed++;}
-          continue;
-        }
         if(!h.passed&&hits(h,this.playerBox(),this.ducking)) {
+          if(h.type==='rock' && this.rockCharges>0){
+            this.rockCharges--;
+            h.broken=true;
+            this.passed++;
+            this.hazards.pop();
+            continue;
+          }
           this.state='caught';this.cause=h.type;this.duckUntil=this.time;return;
         }
         if(!h.passed&&(h.air?h.x-h.w/2>this.heroX+27:h.x+h.w/2<this.heroX-26)){h.passed=true;this.passed++;}
       }
-      this.queue=this.queue.filter(h=>!h.passed||this.time<h.arrival+4);
+      this.queue=this.queue.filter(h=>!h.broken&&(!h.passed||this.time<h.arrival+4));
     }
   }
   Runner.RULES=RULES;Runner.speedAt=speedAt;Runner.travelAt=travelAt;Runner.paceAt=paceAt;Runner.jumpDurationAt=jumpDurationAt;Runner.duckDurationAt=duckDurationAt;

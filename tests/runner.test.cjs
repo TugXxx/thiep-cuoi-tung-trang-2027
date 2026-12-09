@@ -140,12 +140,18 @@ test('obstacle rhythm, throw speed and action duration all scale with difficulty
 });
 
 
-test('rare beer bottle collection grants exactly three seconds of rock-breaking protection',()=>{
-  const e=isolated('rock',5);e.queue=[Runner.encounter('rock',5)];e.planAhead=()=>{};
-  e.pickups=[{arrival:4,spawnAt:0,x:0,taken:false}];advance(e,4.05);
-  assert.equal(e.beersCollected,1);assert.equal(e.beerPowered,true);
-  advance(e,1.5);assert.equal(e.state,'running');assert.equal(e.passed,1);
-  advance(e,1.5);assert.equal(e.beerPowered,false);
-  const another=isolated('rock',8);another.queue=[Runner.encounter('rock',8)];another.planAhead=()=>{};
-  another.beerUntil=2;advance(another,8);assert.equal(another.cause,'rock');
+test('beer charges stack and each collision breaks exactly one rock',()=>{
+  const e=isolated('rock',12);
+  e.queue=[12,14,16].map(arrival=>Runner.encounter('rock',arrival));
+  e.pickups=[4,6].map(arrival=>({arrival,spawnAt:0,x:0,taken:false}));
+  advance(e,7);
+  assert.equal(e.rockCharges,2);
+  advance(e,6);
+  assert.equal(e.rockCharges,1);
+  assert.equal(e.passed,1);
+  advance(e,2);
+  assert.equal(e.rockCharges,0);
+  assert.equal(e.passed,2);
+  advance(e,1);
+  assert.equal(e.cause,'rock');
 });
