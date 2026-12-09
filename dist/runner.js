@@ -75,12 +75,14 @@
         c.save();c.translate(ex,-h*.98);c.rotate(tilt);
         ellipse(c,0,-h*.23,h*.11,h*.28,'#fff2ec');ellipse(c,0,-h*.24,h*.055,h*.22,'#ee91bb');c.restore();
       }
-    }else if(helmet.complete&&helmet.naturalWidth){
-      // Use the supplied helmet photo cutout as-is; only scale and position it.
-      const helmetH=h*.86,helmetW=helmetH*helmet.naturalWidth/helmet.naturalHeight;
-      c.drawImage(helmet,-helmetW/2,-h*.52-helmetH/2,helmetW,helmetH);
     }
     head(c,who,0,0,h);
+    if(who==='groom' && helmet.complete && helmet.naturalWidth){
+      // Fit the original cutout over the hair and forehead, above the eyes.
+      const helmetH = h * .70;
+      const helmetW = helmetH * helmet.naturalWidth / helmet.naturalHeight;
+      c.drawImage(helmet, -helmetW / 2, -h * .56 - helmetH, helmetW, helmetH);
+    }
     if(who==='bride'){
       c.strokeStyle='#f4a0c1';c.lineWidth=h*.11;c.beginPath();c.arc(0,-h*.65,h*.38,Math.PI*1.1,Math.PI*1.9);c.stroke();
       for(let i=0;i<7;i++){const a=Math.PI*(1.1+i*.8/6);ellipse(c,Math.cos(a)*h*.39,-h*.65+Math.sin(a)*h*.39,h*.055,h*.045,'#fff6f0');}

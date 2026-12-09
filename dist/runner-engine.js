@@ -10,7 +10,7 @@
     tick:1/120, baseSpeed:150, speedEvery:3.75, speedStep:.1, maxLevel:57, maxSpeed:1000,
     jumpVelocity:660, gravity:1320, jumpDuration:1, duckDuration:.9,
     recovery:.32, windup:.55, seed:0x20270319,
-    beerDuration:3,beerFirstAt:12,beerIntervalMin:28,beerIntervalMax:40
+    beerDuration:3,beerIntervalMin:500,beerIntervalMax:1000
   });
   const TYPES = ['rock','broom','bush','slipper'];
   const overlap = (a,b) => a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
@@ -89,7 +89,8 @@
       this.jumpDuration=RULES.jumpDuration;this.jumpPace=1;
       this.hazards=[];this.queue=[];this.warning=null;this.previousPlan=null;
       this.pickups=[];this.beerUntil=0;this.beersCollected=0;
-      this.rng=this.seed;this.lastArrival=4;this.nextBeerAt=RULES.beerFirstAt+this.random()*6;
+      this.rng=this.seed;this.lastArrival=4;
+      this.nextBeerDistance=this.beerInterval();
       this.planAhead();
     }
     random() {let x=this.rng;x^=x<<13;x^=x>>>17;x^=x<<5;this.rng=x>>>0;return this.rng/4294967296;}
@@ -115,13 +116,15 @@
     get brideX() {return this.heroX-this.gap;}
     get ducking() {return this.lift===0&&this.duckTime>0;}
     get beerPowered() {return this.time<this.beerUntil;}
+    beerInterval() {
+      return RULES.beerIntervalMin + this.random() * (RULES.beerIntervalMax - RULES.beerIntervalMin);
+    }
     scheduleBeer() {
-      while(this.nextBeerAt<this.time+5){
-        const arrival=this.nextBeerAt;
-        const spawnAt=timeAtTravel(travelAt(arrival)-(RULES.width+36-RULES.heroX));
-        this.pickups.push({arrival,spawnAt,x:positionAt({air:false,arrival,flightSpeed:0},Math.max(this.time,spawnAt)),taken:false});
-        this.nextBeerAt+=RULES.beerIntervalMin+this.random()*(RULES.beerIntervalMax-RULES.beerIntervalMin);
-      }
+      if(this.distance < this.nextBeerDistance) return;
+      const entryOffset = RULES.width + 26 - RULES.heroX;
+      const arrival = timeAtTravel(this.nextBeerDistance * 12 + entryOffset);
+      this.pickups.push({arrival, spawnAt:this.time, x:RULES.width + 26, taken:false});
+      this.nextBeerDistance += this.beerInterval();
     }
     jump() {
       if(this.state!=='running'||this.lift>0||this.time-this.jumpAt<this.jumpDuration-1e-8)return false;
