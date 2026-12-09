@@ -1,0 +1,9 @@
+{
+  "name": "Thiệp cưới Nguyễn Tùng và Lê Trang",
+  "short_name": "Thiệp Tùng Trang",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf4ed",
+  "theme_color": "#1b253e"
+}

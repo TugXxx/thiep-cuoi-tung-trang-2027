@@ -271,6 +271,11 @@
     $('runner-duck').disabled=engine.state!=='running';
   }
   function resize() {
+    const viewport = window.visualViewport;
+    const viewportWidth = viewport?.width || window.innerWidth;
+    const viewportHeight = viewport?.height || window.innerHeight;
+    dialog.style.setProperty('--game-width', `${viewportWidth}px`);
+    dialog.style.setProperty('--game-height', `${viewportHeight}px`);
     const rect=canvas.getBoundingClientRect();
     const dpr=Math.min(2,window.devicePixelRatio||1);
     canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));
@@ -317,7 +322,7 @@
     $('runner-countdown').hidden=true;
     $('runner-save-status').hidden=true;
     primary.disabled=!assetsReady||portrait;
-    resize();raf=requestAnimationFrame(frame);
+    fullscreenState();raf=requestAnimationFrame(frame);
     primary.focus({preventScroll:true});
     if(!assetsReady) images.then(()=>primary.focus({preventScroll:true}));
   }
@@ -330,6 +335,8 @@
     clearTimeout(heartbeatTimer);leaseUntil=0;runId=null;saveFailed=false;countdown=0;
     dialog.close();cancelAnimationFrame(raf);raf=0;engine.reset();
     boardOpen=false;$('runner-board').hidden=true;
+    delete dialog.dataset.expanded;
+    $('runner-screen-note').hidden=true;
     if(ownsFullscreen && document.fullscreenElement===fullscreenTarget)document.exitFullscreen().catch(()=>{});
     else if(ownsFullscreen && document.webkitFullscreenElement===fullscreenTarget)document.webkitExitFullscreen?.();
     ownsFullscreen=false;
@@ -376,23 +383,46 @@
     else{resumeAfterBoard=false;(portrait?$('runner-rotate-back'):primary).focus({preventScroll:true});}
   }
   function fullscreenState(){
-    const active=document.fullscreenElement===fullscreenTarget||document.webkitFullscreenElement===fullscreenTarget;
-    if(!active)ownsFullscreen=false;
+    const native = document.fullscreenElement===fullscreenTarget || document.webkitFullscreenElement===fullscreenTarget;
+    const expanded = dialog.dataset.expanded === 'true';
+    if(!native) ownsFullscreen=false;
+    const label = native ? 'Thoát toàn màn hình' : expanded ? 'Thu gọn' : 'Bật toàn màn hình';
     for(const button of document.querySelectorAll('[data-runner-fullscreen]')){
-      button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',active?'Thoát toàn màn hình':'Bật toàn màn hình');button.title=active?'Thoát toàn màn hình':'Bật toàn màn hình';
+      button.setAttribute('aria-pressed',String(native || expanded));
+      button.setAttribute('aria-label',label);
+      button.title=label;
+      if(button.closest('#runner-rotate')) button.textContent=label;
     }
-    if(dialog.open)resize();
+    if(dialog.open) resize();
   }
   async function toggleFullscreen(){
-    if(engine.state==='running'||countdown>0)pauseGame();
-    const active=document.fullscreenElement===fullscreenTarget||document.webkitFullscreenElement===fullscreenTarget;
+    if(engine.state==='running'||countdown>0) pauseGame();
+    const note = $('runner-screen-note');
+    note.hidden = true;
     try{
-      if(active){if(document.exitFullscreen)await document.exitFullscreen();else document.webkitExitFullscreen?.();}
-      else if(fullscreenTarget.requestFullscreen){await fullscreenTarget.requestFullscreen({navigationUI:'hide'});ownsFullscreen=true;try{await screen.orientation?.lock?.('landscape');}catch(_){}}
-      else if(fullscreenTarget.webkitRequestFullscreen){ownsFullscreen=true;fullscreenTarget.webkitRequestFullscreen();}
-      else throw new Error('unsupported');
-      $('runner-screen-note').hidden=true;
-    }catch(_){$('runner-screen-note').hidden=false;$('runner-screen-note').textContent='Trình duyệt chưa cho phép toàn màn hình. Bạn vẫn chơi được khi quay ngang điện thoại.';}
+      if(document.fullscreenElement===fullscreenTarget){
+        await document.exitFullscreen();
+      }else if(document.webkitFullscreenElement===fullscreenTarget){
+        document.webkitExitFullscreen?.();
+      }else if(dialog.dataset.expanded==='true'){
+        delete dialog.dataset.expanded;
+      }else if(fullscreenTarget.requestFullscreen && document.fullscreenEnabled){
+        await fullscreenTarget.requestFullscreen();
+        if(dialog.open) ownsFullscreen=true;
+        else if(document.fullscreenElement===fullscreenTarget) await document.exitFullscreen();
+      }else if(fullscreenTarget.webkitRequestFullscreen && document.webkitFullscreenEnabled){
+        await fullscreenTarget.webkitRequestFullscreen();
+        ownsFullscreen=dialog.open;
+      }else{
+        throw new Error('Fullscreen unavailable');
+      }
+    }catch(_){
+      if(dialog.open){
+        dialog.dataset.expanded='true';
+        note.textContent='Đã mở rộng vùng chơi. Trên iPhone, mở thiệp từ Màn hình chính để ẩn thanh trình duyệt.';
+        note.hidden=false;
+      }
+    }
     fullscreenState();
   }
   function showFull(result) {
@@ -467,6 +497,7 @@
   $('runner-board-close').addEventListener('click',hideBoard);
   $('runner-board-refresh').addEventListener('click',loadBoard);
   document.querySelectorAll('[data-runner-fullscreen]').forEach(button=>button.addEventListener('click',toggleFullscreen));
+  window.visualViewport?.addEventListener('resize',()=>{if(dialog.open)resize();});
   document.addEventListener('fullscreenchange',fullscreenState);
   document.addEventListener('webkitfullscreenchange',fullscreenState);
   $('runner-change-player').addEventListener('click',async()=>{if(starting)return;await closeGame();window.WeddingGuest.chooseIdentity();});

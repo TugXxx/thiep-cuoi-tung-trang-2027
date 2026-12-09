@@ -54,3 +54,21 @@ html.game-open,body.game-open{overflow:hidden;overscroll-behavior:none}.runner-d
 @media(max-height:560px){.runner-brand{font-size:22px}.runner-header-actions{gap:5px}.runner-header .runner-small-button{padding:7px 9px}.runner-header .runner-icon-button{padding:7px;width:42px;min-width:42px}.runner-board{padding:10px}.runner-board-panel{padding:16px 20px}.runner-board-panel h3{font-size:28px}.runner-hud{top:58px}}
 @media(max-width:600px) and (orientation:landscape){.runner-brand{max-width:115px;font-size:20px}.runner-header{gap:5px}.runner-header .runner-small-button{font-size:13px;padding:6px 7px}.runner-header .runner-icon-button{width:40px;min-width:40px}.runner-control-hint{display:none}.runner-hud>span{font-size:13px}}
 .runner-beer-status{display:inline-block;margin-right:12px;color:#ffe19a;font-weight:700;text-shadow:0 1px 3px #172039;white-space:nowrap}
+
+/* Fit the full playfield inside the visible viewport, including display cutouts. */
+.runner-dialog{
+  position:fixed;inset:0 auto auto 0;
+  width:var(--game-width,100vw);height:var(--game-height,100dvh);
+  --safe-inline:calc(env(safe-area-inset-left) + env(safe-area-inset-right));
+  --safe-block:calc(env(safe-area-inset-top) + env(safe-area-inset-bottom));
+}
+.runner-dialog .runner-shell{
+  width:min(calc(100% - var(--safe-inline)),calc((var(--game-height,100dvh) - var(--safe-block)) * 16 / 9));
+  left:calc((env(safe-area-inset-left) - env(safe-area-inset-right)) / 2);
+  top:calc(50% + (env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 2);
+}
+.runner-dialog[data-expanded="true"] .runner-header .runner-brand,
+.runner-dialog[data-expanded="true"] .runner-control-hint{display:none}
+.runner-dialog[data-expanded="true"] .runner-header-actions{margin-left:auto}
+.runner-dialog[data-state="running"] .runner-screen-note{display:none}
+.runner-rotate{padding:max(28px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}
