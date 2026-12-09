@@ -2,16 +2,18 @@
 
 ## Cách tạo và tích hợp
 
-Ngày 10/12/2026 (Việt Nam), tạo từng vật thể bằng công cụ tạo ảnh tích hợp từ ảnh tham chiếu do người dùng cung cấp. Mỗi ảnh là một vật thể riêng trên nền trong suốt, không chữ, không logo. Giữ nguyên PNG đầu ra trong `dist/game/`; không dùng xử lý ảnh bằng Python. `dist/game-assets.js` chỉ ghi vùng alpha hữu ích để Canvas cắt khoảng trống khi vẽ. Vùng va chạm được cấu hình riêng, nhỏ hơn hình vẽ để dễ chơi.
+Ảnh đá, bụi cây, chổi và dép được chuẩn bị thành PNG riêng trong `dist/game/`; các vật thể được cắt alpha và vùng va chạm cấu hình nhỏ hơn hình vẽ để dễ chơi. Mũ và chai bia là hai ngoại lệ: giữ pixel ảnh gốc người dùng gửi, chỉ tách nền/đặt vào game hoặc thu phóng khi vẽ.
 
-Khuôn mặt thật tiếp tục dùng `groom-faces.png` và `bride-face-v2.png`. Thân nhân vật, trang phục, tai thỏ và mũ bảo hiểm vẽ bằng Canvas, có chuyển động theo trạng thái chạy, nhảy, cúi. Mũ Tùn đội ngược: kính nhô về bên trái/phía sau khi nhân vật chạy sang phải. Không dùng ảnh mẫu trang phục hoặc ảnh sản phẩm nguyên tấm trong giao diện.
+Khuôn mặt thật tiếp tục dùng `groom-faces.png` và `bride-face-v2.png`. Thân capybara, trang phục cô dâu và tai thỏ vẽ bằng Canvas. Mũ Tùn dùng nguyên ảnh sản phẩm `tun-helmet.png`, đã tách nền theo đường bao chiếc mũ; chỉ thu phóng/vị trí để ghép lên đầu, kính hướng về bên trái/phía sau khi chạy sang phải. Chai bia `beer-bottle.png` dùng nguyên ảnh người dùng gửi, xóa nền trắng để làm vật phẩm hiếm; nhặt được thì phá đá trong 3 giây.
 
 ## Mô tả hình ảnh
 
-Định hướng chung: hình minh họa 2D rõ nét cho game chạy ngang, màu sáng dễ đọc trên nền đêm, toàn bộ vật thể nằm trong ảnh, nét viền và bóng mềm, nền alpha trong suốt. Các mô tả dưới đây tóm tắt yêu cầu tạo ảnh, để có thể tạo lại cùng phong cách.
+Định hướng chung: hình minh họa 2D rõ nét cho game chạy ngang, màu sáng dễ đọc trên nền hoàng hôn đồng quê, toàn bộ vật thể nằm trong ảnh, nét viền và bóng mềm, nền alpha trong suốt. Các mô tả dưới đây tóm tắt yêu cầu tạo ảnh, để có thể tạo lại cùng phong cách.
 
 | Tài nguyên | Tham chiếu người dùng | Mô tả tạo ảnh |
 | --- | --- | --- |
+| `dist/game/tun-helmet.png` | `image(20261209-165316).png` | Mũ bảo hiểm gốc, tách nền, nguyên pixel, visor hướng ra phía sau khi ghép lên đầu. |
+| `dist/game/beer-bottle.png` | `image(20261209-185856).png` | Chai bia Thabrew gốc, nền trắng được tách; vật phẩm hiếm, hiệu lực phá đá 3 giây. |
 | `dist/game/rock-v2.png` | `image(20261209-163023).png` | Một tảng đá nâu xám có vết nứt, cỏ và đá nhỏ ở chân, góc nhìn ngang ba phần tư, dáng khối lớn dễ nhận ra. |
 | `dist/game/bush-v2.png` | `image(20261209-163331).png` | Một bụi cây thấp xanh lá, nhiều lớp lá tròn và sắc độ xanh sáng/tối, hình gọn rõ ở kích thước nhỏ. |
 | `dist/game/broom-v2.png` | `image(20261209-164011).png` | Chổi rơm Việt Nam, cán nhựa vàng dài, đầu chổi xòe nâu bên trái và cán hướng bên phải, nằm ngang để làm vật bay. |
@@ -21,7 +23,7 @@ Khuôn mặt thật tiếp tục dùng `groom-faces.png` và `bride-face-v2.png`
 | `dist/game/slipper-blue-v2.png` | Cùng ảnh dép tổ ong | Một dép tổ ong cùng kiểu, màu xanh dương. |
 | `dist/game/slipper-pink-v2.png` | Cùng ảnh dép tổ ong | Một dép tổ ong cùng kiểu, màu hồng. |
 
-Các ảnh tham chiếu tạo hình nhân vật: `image(20261209-165013).png` (váy hầu gái), `image(20261209-165316).png` (mũ bảo hiểm), `image(20261209-165447).png` (tai thỏ), `image(20261209-170236).png` (thân capybara). Mặt và tên người thật giữ theo yêu cầu người dùng, tên trong game là Chan và Tùn.
+Ảnh mũ bảo hiểm là ảnh gốc trong `image(20261209-165316).png`; chai bia gốc trong `image(20261209-185856).png`. Cả hai chỉ được tách nền và thu phóng khi vẽ, không vẽ lại. Các ảnh tham chiếu tạo hình nhân vật: `image(20261209-165013).png` (váy hầu gái), `image(20261209-165316).png` (mũ bảo hiểm), `image(20261209-165447).png` (tai thỏ), `image(20261209-170236).png` (thân capybara). Mặt và tên người thật giữ theo yêu cầu người dùng, tên trong game là Chan và Tùn.
 
 ## Đường dẫn đầu ra gốc tại thời điểm tạo
 

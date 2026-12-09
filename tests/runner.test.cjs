@@ -29,33 +29,36 @@ test('bride only catches the groom after a real collision; no timeout capture',(
 });
 for(const type of ['rock','bush']) {
   test(type+' permits an intentionally generous jump timing range at slow and maximum speed',()=>{
-    for(const arrival of [4,7.5,427.5,600])for(const lead of [.65,.55,.45,.35]){
-      const e=isolated(type,arrival);advance(e,arrival-lead);assert.equal(e.jump(),true);
-      advance(e,lead+.7);assert.equal(e.state,'running',type+' at '+arrival+' lead '+lead);assert.equal(e.passed,1);
+    for(const arrival of [4,7.5,213.75,300])for(const offset of [-.08,0,.08]){
+      const e=isolated(type,arrival),lead=e.queue[0].actionDuration/2+offset;advance(e,arrival-lead);assert.equal(e.jump(),true);
+      advance(e,lead+.7);assert.equal(e.state,'running',type+' at '+arrival+' offset '+offset);assert.equal(e.passed,1);
     }
     const e=isolated(type);e.duck();advance(e,4);assert.equal(e.cause,type);
   });
 }
 for(const type of ['broom','slipper']) {
   test(type+' flies from behind, with windup, and is avoided by the same fixed crouch',()=>{
-    for(const arrival of [4,7.5,427.5,600])for(const lead of [.55,.45,.35]){
-      const e=isolated(type,arrival),plan=e.queue[0];
+    for(const arrival of [4,7.5,213.75,300])for(const offset of [-.08,0,.08]){
+      const e=isolated(type,arrival),plan=e.queue[0],lead=plan.actionDuration/2+offset;
       assert.ok(plan.warningAt<plan.spawnAt);
       assert.ok(Runner.positionAt(plan,plan.spawnAt)<e.heroX);
       assert.ok(Runner.positionAt(plan,arrival+.2)>e.heroX);
       advance(e,arrival-lead);e.duck();advance(e,lead+.6);
-      assert.equal(e.state,'running',type+' at '+arrival+' lead '+lead);assert.equal(e.passed,1);
+      assert.equal(e.state,'running',type+' at '+arrival+' offset '+offset);assert.equal(e.passed,1);
     }
     const e=isolated(type);advance(e,4);assert.equal(e.state,'over');assert.equal(e.cause,type);
   });
 }
-test('jump and crouch duration never shrink with speed; a held key cannot extend either action',()=>{
-  for(const time of [0,500]){
-    const e=isolated('rock',1000);advance(e,time);
-    e.jump();advance(e,.2);assert.equal(e.jump(),false);
-    advance(e,.79);assert.ok(e.lift>0);advance(e,.01);assert.equal(e.lift,0);
-    e.duck();advance(e,.5);assert.equal(e.duck(),false);assert.equal(e.ducking,true);
-    advance(e,.4);assert.equal(e.ducking,false);
+test('jump and crouch durations shorten with pace while held input cannot extend an action',()=>{
+  let previousJump=Infinity,previousDuck=Infinity;
+  for(const time of [0,30,213.75,500]){
+    const e=isolated('rock',1000);advance(e,time);e.jump();
+    assert.ok(e.jumpDuration<=previousJump);if(time<213.75)assert.ok(e.jumpDuration<previousJump);previousJump=e.jumpDuration;
+    advance(e,e.jumpDuration*.2);assert.equal(e.jump(),false);assert.ok(e.lift>0);
+    advance(e,e.jumpDuration*.8+DT*2);assert.equal(e.lift,0);
+    e.duck();const duration=e.duckUntil-e.time;assert.ok(duration<=previousDuck+1e-8);if(time<213.75)assert.ok(duration<previousDuck);previousDuck=duration;
+    advance(e,duration*.5);assert.equal(e.duck(),false);assert.equal(e.ducking,true);
+    advance(e,duration*.5+DT*2);assert.equal(e.ducking,false);
   }
 });
 test('pause freezes positions, action timing, distance and difficulty; resume retains the run',()=>{
@@ -63,11 +66,11 @@ test('pause freezes positions, action timing, distance and difficulty; resume re
   e.step(90);assert.deepEqual(snapshot(e),before);
   e.resume();advance(e,.3);assert.equal(e.time,1.5);assert.ok(e.distance>before.distance);
 });
-test('speed ramps every 7.5 active seconds to 1000; integration and Google bounds remain correct',()=>{
-  assert.equal(Runner.speedAt(0),150);assert.equal(Runner.speedAt(7.49),150);
-  assert.equal(Runner.speedAt(7.5),165);assert.equal(Runner.speedAt(427.49),990);assert.equal(Runner.speedAt(427.5),1000);
+test('speed ramps every 3.75 active seconds to 1000; integration and Google bounds remain correct',()=>{
+  assert.equal(Runner.speedAt(0),150);assert.equal(Runner.speedAt(3.74),150);
+  assert.equal(Runner.speedAt(3.75),165);assert.equal(Runner.speedAt(213.74),990);assert.equal(Runner.speedAt(213.75),1000);
   assert.equal(Runner.speedAt(10000),1000);
-  assert.equal(Runner.travelAt(7.5),1125);assert.equal(Runner.travelAt(15),2362.5);assert.ok(Math.abs(Runner.travelAt(428.5)-Runner.travelAt(427.5)-1000)<1e-7);
+  assert.equal(Runner.travelAt(7.5),1181.25);assert.equal(Runner.travelAt(15),2587.5);assert.ok(Math.abs(Runner.travelAt(214.75)-Runner.travelAt(213.75)-1000)<1e-7);
   for(let t=1;t<3600;t++)assert.ok(Runner.travelAt(t)/12<=t*1000/12+12);
 });
 test('scheduler rejects conflicting jump/crouch windows and preserves reaction time',()=>{
@@ -80,7 +83,7 @@ test('scheduler rejects conflicting jump/crouch windows and preserves reaction t
       for(const event of engine.queue)if(event.id>lastId){
         assert.ok(Runner.isPlayable(event,previous));
         assert.ok(event.contactStart-event.warningAt>=.72);
-        if(previous){const gap=event.arrival-previous.arrival;assert.ok(gap>=1.45-1e-8&&gap<=2.9+1e-8,'rhythm must retain a safe action gap');}
+        if(previous){const gap=event.arrival-previous.arrival;assert.ok(gap>=1.15-1e-8&&gap<=2.9+1e-8,'rhythm must retain a safe action gap');}
         previous=event;lastId=event.id;
       }
     });
@@ -126,10 +129,23 @@ test('all throws require crouching: jumping high over their drawn lane still los
     const e=isolated(type,arrival);advance(e,arrival-.5);e.jump();advance(e,.7);assert.equal(e.state,'caught');assert.equal(e.cause,type);
   }
 });
-test('the pace gets faster with speed while full one-second jumps remain possible',()=>{
+test('obstacle rhythm, throw speed and action duration all scale with difficulty',()=>{
   const e=new Runner(),input=pilot(),gaps=[];e.start();let previous=null,lastId=0;const colors=new Set();
   advance(e,900,engine=>{input(engine);for(const event of engine.queue)if(event.id>lastId){if(previous)gaps.push({time:event.arrival,gap:event.arrival-previous.arrival});if(event.type==='slipper')colors.add(event.color);previous=event;lastId=event.id;}});
   const avg=rows=>rows.reduce((sum,row)=>sum+row.gap,0)/rows.length;
-  assert.ok(avg(gaps.filter(g=>g.time<30))>avg(gaps.filter(g=>g.time>500))+.6);
+  assert.ok(avg(gaps.filter(g=>g.time<30))>avg(gaps.filter(g=>g.time>500))+.4);
+  const slow=Runner.encounter('broom',3.7),fast=Runner.encounter('broom',214);
+  assert.ok(fast.actionDuration<slow.actionDuration);assert.ok(fast.flightTime<slow.flightTime);
   assert.equal(e.speed,1000);assert.equal(e.state,'running');assert.deepEqual([...colors].sort(),[0,1,2,3,4]);
+});
+
+
+test('rare beer bottle collection grants exactly three seconds of rock-breaking protection',()=>{
+  const e=isolated('rock',5);e.queue=[Runner.encounter('rock',5)];e.planAhead=()=>{};
+  e.pickups=[{arrival:4,spawnAt:0,x:0,taken:false}];advance(e,4.05);
+  assert.equal(e.beersCollected,1);assert.equal(e.beerPowered,true);
+  advance(e,1.5);assert.equal(e.state,'running');assert.equal(e.passed,1);
+  advance(e,1.5);assert.equal(e.beerPowered,false);
+  const another=isolated('rock',8);another.queue=[Runner.encounter('rock',8)];another.planAhead=()=>{};
+  another.beerUntil=2;advance(another,8);assert.equal(another.cause,'rock');
 });

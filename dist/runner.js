@@ -23,7 +23,7 @@
   let runId = null, starting = false, closing = false, savePromise = null, saveFailed = false;
   let portrait = false, countdown = 0, boardOpen=false, resumeAfterBoard=false, boardRequest=0, ownsFullscreen=false;
   let leaseUntil = 0, heartbeatTimer = 0;
-  const groom = new Image(), bride = new Image();
+  const groom = new Image(), bride = new Image(), helmet = new Image();
   const sprites=Object.fromEntries(Object.entries(window.WEDDING_GAME_ASSETS||{}).map(([key,value])=>[key,{...value,image:new Image()}]));
   const slipperColors=['yellow','red','green','blue','pink'];
   const loadImage = (image, src) => new Promise(resolve => {
@@ -34,6 +34,7 @@
   const images = Promise.all([
     loadImage(groom, './game/groom-faces.png'),
     loadImage(bride, './game/bride-face-v2.png'),
+    loadImage(helmet, './game/tun-helmet.png'),
     ...Object.values(sprites).map(item=>loadImage(item.image,item.src))
   ]).then(result => {
     assetsReady = result.every(Boolean);
@@ -74,24 +75,15 @@
         c.save();c.translate(ex,-h*.98);c.rotate(tilt);
         ellipse(c,0,-h*.23,h*.11,h*.28,'#fff2ec');ellipse(c,0,-h*.24,h*.055,h*.22,'#ee91bb');c.restore();
       }
-    }else{
-      // Helmet worn backwards: visor projects to the LEFT, behind the runner.
-      c.fillStyle='#73808c99';c.beginPath();c.moveTo(-h*.38,-h*.87);c.lineTo(-h*.7,-h*.86);c.lineTo(-h*.65,-h*.39);c.quadraticCurveTo(-h*.52,-h*.3,-h*.42,-h*.5);c.fill();
-      line(c,[[-h*.43,-h*.85],[-h*.67,-h*.86]],'#242a34',h*.05);
+    }else if(helmet.complete&&helmet.naturalWidth){
+      // Use the supplied helmet photo cutout as-is; only scale and position it.
+      const helmetH=h*.86,helmetW=helmetH*helmet.naturalWidth/helmet.naturalHeight;
+      c.drawImage(helmet,-helmetW/2,-h*.52-helmetH/2,helmetW,helmetH);
     }
     head(c,who,0,0,h);
     if(who==='bride'){
       c.strokeStyle='#f4a0c1';c.lineWidth=h*.11;c.beginPath();c.arc(0,-h*.65,h*.38,Math.PI*1.1,Math.PI*1.9);c.stroke();
       for(let i=0;i<7;i++){const a=Math.PI*(1.1+i*.8/6);ellipse(c,Math.cos(a)*h*.39,-h*.65+Math.sin(a)*h*.39,h*.055,h*.045,'#fff6f0');}
-    }else{
-      c.fillStyle='#26282d';c.strokeStyle='#101820';c.lineWidth=2;
-      c.beginPath();c.moveTo(-h*.46,-h*.86);c.quadraticCurveTo(-h*.53,-h*1.22,0,-h*1.23);c.quadraticCurveTo(h*.49,-h*1.2,h*.48,-h*.87);c.quadraticCurveTo(0,-h*.96,-h*.46,-h*.86);c.fill();c.stroke();
-      for(const ex of [-h*.26,h*.27]){c.beginPath();c.moveTo(ex-h*.13,-h*1.08);c.lineTo(ex-h*.04,-h*1.42);c.quadraticCurveTo(ex+h*.15,-h*1.3,ex+h*.13,-h*1.1);c.fill();c.stroke();}
-      line(c,[[-h*.39,-h*.9],[h*.4,-h*.91]],'#5a5d64',h*.035);
-      ellipse(c,h*.24,-h*1.02,h*.1,h*.075,'#c2935f');
-      ellipse(c,h*.2,-h*1.08,h*.035,h*.035,'#c2935f');ellipse(c,h*.29,-h*1.08,h*.035,h*.035,'#c2935f');
-      ellipse(c,h*.32,-h*1.02,h*.04,h*.03,'#744d32');
-      line(c,[[-h*.39,-h*.73],[-h*.28,-h*.15]],'#26282d',h*.045);
     }
     c.restore();
   }
@@ -135,40 +127,44 @@
   }
   function background(c, w, h, floor, offset, time) {
     const gradient = c.createLinearGradient(0,0,0,floor);
-    gradient.addColorStop(0,'#283752'); gradient.addColorStop(1,'#6c6c8b');
+      gradient.addColorStop(0,'#eeb7a5'); gradient.addColorStop(.43,'#f4d5b5');gradient.addColorStop(1,'#9fae9d');
     c.fillStyle = gradient; c.fillRect(0,0,w,h);
-    const moonX = w*.83;
-    ellipse(c,moonX,Math.min(72,floor*.23),25,25,'#f5e2b6');
-    ellipse(c,moonX+9,Math.min(72,floor*.23)-6,23,23,'#2d3d59');
-    for (let i=0;i<22;i++) {
-      const sx = ((i*149+67)-offset*.025)%(w+20);
-      const sy = 18+(i*47) % Math.max(25,floor*.38);
-      ellipse(c,sx<0?sx+w+20:sx,sy,i%3===0?1.6:1, i%3===0?1.6:1,'#f7e8cf99');
+    const sunX=w*.78,sunY=floor*.31;
+    const sun=c.createRadialGradient(sunX,sunY,4,sunX,sunY,76);sun.addColorStop(0,'#fff5c9');sun.addColorStop(1,'#ffe6b100');c.fillStyle=sun;ellipse(c,sunX,sunY,76,76,'#ffe7b170');
+    ellipse(c,sunX,sunY,28,28,'#fff1c5');
+    for(let layer=0;layer<3;layer++){
+      const hillY=floor*(.61+layer*.07),speed=.025+layer*.035,amplitude=18+layer*13;
+      c.beginPath();c.moveTo(0,floor);
+      for(let x=0;x<=w+20;x+=20)c.lineTo(x,hillY+Math.sin((x+offset*speed)*.008+layer)*amplitude+Math.sin((x+offset*speed)*.021)*7);
+      c.lineTo(w,floor);c.closePath();c.fillStyle=['#82927e','#657e68','#4e7259'][layer];c.fill();
     }
-    c.fillStyle='#435772'; c.beginPath(); c.moveTo(0,floor);
-    for (let x=0;x<=w+30;x+=30) c.lineTo(x,floor-70-Math.sin((x+offset*.13)*.008)*24);
-    c.lineTo(w,floor);c.fill();
-    const houseSpacing = 290;
-    for (let i=-1;i<Math.ceil(w/houseSpacing)+2;i++) {
-      const x=i*houseSpacing-(offset*.2)%houseSpacing;
-      const base=floor-14, houseH=78+(i%2)*17;
-      c.fillStyle='#34415b';c.fillRect(x,base-houseH,100,houseH);
-      c.fillStyle='#25344c';c.beginPath();c.moveTo(x-12,base-houseH);c.lineTo(x+48,base-houseH-41);c.lineTo(x+112,base-houseH);c.fill();
-      c.fillStyle='#f4cf8988';c.fillRect(x+16,base-houseH+19,19,24);c.fillRect(x+63,base-houseH+19,19,24);
-      line(c,[[x+25,base-houseH+19],[x+25,base-houseH+43]],'#34415b',3);
-      c.fillStyle='#222f48';c.fillRect(x+42,base-34,21,34);
+    // Moving rice paddy bands make the scenery feel alive without affecting game timing.
+    for(let i=0;i<5;i++){
+      const y=floor-47+i*14,x=-(offset*(.12+i*.035))%175;
+      c.fillStyle=i%2?'#71936b':'#8ba46b';c.fillRect(0,y,w,14);
+      for(let x0=x;x0<w+175;x0+=175){
+        c.fillStyle='#d3bd81';c.fillRect(x0,y+10,175,2);
+        for(let k=0;k<6;k++)line(c,[[x0+k*30,y+4],[x0+k*30-2,y-2],[x0+k*30+3,y+1]],'#b9c583',1.5);
+      }
     }
-    c.fillStyle='#a98274';c.fillRect(0,floor,w,h-floor);
-    c.fillStyle='#e4c39d';c.fillRect(0,floor,w,3);
-    c.fillStyle='#c6a08b';c.fillRect(0,floor+3,w,12);
-    for(let i=0;i<Math.ceil(w/90)+1;i++) {
-      const x=i*90-offset%90;
-      line(c,[[x,floor+29],[x+22,floor+29]],'#886a6b',2);
+    const houseSpacing=260;
+    for(let i=-1;i<Math.ceil(w/houseSpacing)+2;i++){
+      const x=i*houseSpacing-(offset*.16)%houseSpacing,base=floor-58-(i%2)*12,hh=54+(i%3)*8;
+      c.fillStyle='#776b62';c.fillRect(x,base-hh,78,hh);
+      c.fillStyle='#744f4a';c.beginPath();c.moveTo(x-10,base-hh);c.lineTo(x+39,base-hh-28);c.lineTo(x+88,base-hh);c.fill();
+      c.fillStyle='#f5d69b';c.fillRect(x+13,base-hh+17,11,14);c.fillRect(x+51,base-hh+17,11,14);
+      // Coconut palms on the village lane.
+      line(c,[[x+101,base],[x+106,base-86]],'#574d40',5);
+      for(let f=0;f<5;f++){const a=-2.9+f*1.15;line(c,[[x+106,base-83],[x+106+Math.cos(a)*34,base-83+Math.sin(a)*19]],'#3f684c',4);}
     }
-    // Gentle grass texture; no constantly flashing visual effects.
-    for(let i=0;i<Math.ceil(w/55)+1;i++) {
-      const x=i*55-offset%55;
-      line(c,[[x,floor-1],[x-3,floor-7],[x+1,floor-4],[x+4,floor-9]],'#b4b58c',2);
+    c.fillStyle='#52624a';c.fillRect(0,floor-5,w,5);
+    c.fillStyle='#9c8367';c.fillRect(0,floor,w,h-floor);
+    c.fillStyle='#dfc59b';c.fillRect(0,floor,w,5);
+    c.fillStyle='#65544a';c.fillRect(0,floor+8,w,5);
+    for(let i=0;i<Math.ceil(w/80)+2;i++){
+      const x=i*80-offset%80;
+      line(c,[[x,floor+30],[x+26,floor+30]],'#c8aa83',2);
+      line(c,[[x+37,floor+45],[x+53,floor+45]],'#c8aa83',2);
     }
   }
   function rock(c,x,y){sprite(c,'rock',x,y-38,80,76);}
@@ -183,7 +179,7 @@
   function render() {
     ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
     background(ctx,width,height,ground,engine.scroll,engine.time);
-    const phase = engine.time*14;
+    const phase = engine.time*14*window.WeddingRunnerEngine.paceAt(engine.time);
     const catchRatio = Math.min(1,engine.caughtTime/.85);
     const brideX = engine.heroX-engine.gap+(engine.gap-42)*catchRatio;
     ellipse(ctx,engine.heroX,ground+5,27,5,'#43374730');
@@ -204,6 +200,11 @@
       else if(h.type==='broom') sprite(ctx,'broom',h.x,y,h.drawW,h.drawH,Math.sin(h.age*12)*.08);
       else slipper(ctx,h.x,y,Math.sin(h.age*10)*.14,h.color);
     }
+    for(const item of engine.pickups){
+      if(item.taken||item.x<-30||item.x>width+30)continue;
+      ellipse(ctx,item.x,ground-31,17,25,'#ffe37a55');
+      sprite(ctx,'beer_bottle',item.x,ground-35,20,73);
+    }
     if(engine.state==='ready') {
       // Actors stay visible around the introduction on larger screens.
       speech(ctx,'Tùn! Về nhà thôi!',Math.max(65,brideX),ground-143);
@@ -212,6 +213,7 @@
     setText('runner-best',best);
     setText('runner-passed',`${engine.passed} chướng ngại đã né`);
     setText('runner-speed',`Tốc độ ${Math.round(engine.speed)} / 1000`);
+    setText('runner-beer-status',engine.beerPowered?`Phá đá ${Math.max(0,engine.beerUntil-engine.time).toFixed(1)} giây`:'');
     const warning=engine.cue();
     const object=warning?.type==='broom'?'Chổi':warning?.type==='slipper'?'Dép':warning?.type==='bush'?'Bụi cây':'Đá';
     const warningText=warning?(warning.action==='duck'?(warning.urgent?`${object} phía sau! Cúi xuống!`:`Chan sắp ném ${object.toLowerCase()}!`):`${object} phía trước! ${warning.urgent?'Nhảy qua!':'Chuẩn bị nhảy!'}`):'';
@@ -227,7 +229,7 @@
     overlay.hidden=countdown>0||['running','caught'].includes(engine.state);
     if(engine.state==='ready') {
       $('runner-panel-title').textContent='Về muộn là chạy!';
-      $('runner-panel-copy').textContent='Tùn về muộn, Chan cầm chổi đợi sẵn! Nhảy qua đá và bụi cây, cúi né chổi và dép. Tốc độ cùng nhịp vật cản tăng dần, tối đa 1.000.';
+      $('runner-panel-copy').textContent='Tùn về muộn, Chan cầm chổi đợi sẵn! Nhảy qua đá và bụi cây, cúi né chổi và dép. Tốc độ, nhịp chơi và động tác cùng nhanh dần; tối đa 1.000.';
       $('runner-instructions').hidden=false;
       $('runner-result').hidden=true;
       primary.textContent='Bắt đầu chạy';

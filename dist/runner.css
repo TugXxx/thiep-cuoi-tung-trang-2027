@@ -53,3 +53,4 @@ html.game-open,body.game-open{overflow:hidden;overscroll-behavior:none}.runner-d
 .runner-rotate button{margin:5px}html.game-open:fullscreen{background:#1b253e}
 @media(max-height:560px){.runner-brand{font-size:22px}.runner-header-actions{gap:5px}.runner-header .runner-small-button{padding:7px 9px}.runner-header .runner-icon-button{padding:7px;width:42px;min-width:42px}.runner-board{padding:10px}.runner-board-panel{padding:16px 20px}.runner-board-panel h3{font-size:28px}.runner-hud{top:58px}}
 @media(max-width:600px) and (orientation:landscape){.runner-brand{max-width:115px;font-size:20px}.runner-header{gap:5px}.runner-header .runner-small-button{font-size:13px;padding:6px 7px}.runner-header .runner-icon-button{width:40px;min-width:40px}.runner-control-hint{display:none}.runner-hud>span{font-size:13px}}
+.runner-beer-status{display:inline-block;margin-right:12px;color:#ffe19a;font-weight:700;text-shadow:0 1px 3px #172039;white-space:nowrap}
