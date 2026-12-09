@@ -89,6 +89,7 @@
       this.jumpDuration=RULES.jumpDuration;this.jumpPace=1;
       this.hazards=[];this.queue=[];this.warning=null;this.previousPlan=null;
       this.pickups=[];this.rockCharges=0;
+      this.helmetLoss=null;
       this.rng=this.seed;this.lastArrival=4;
       this.nextBeerDistance=this.beerInterval();
       this.planAhead();
@@ -182,6 +183,13 @@
           if(Math.abs(separation)<67)this.brideLift=Math.max(this.brideLift,58*Math.cos(separation/67*Math.PI/2));
         }
         if(!h.passed&&hits(h,this.playerBox(),this.ducking)) {
+          if(h.air && !this.helmetLoss){
+            this.helmetLoss={time:this.time,lift:this.lift};
+            h.broken=true;
+            this.passed++;
+            this.hazards.pop();
+            continue;
+          }
           if(h.type==='rock' && this.rockCharges>0){
             this.rockCharges--;
             h.broken=true;

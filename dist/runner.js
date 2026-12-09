@@ -68,7 +68,7 @@
     c.save(); c.translate(x,y); c.rotate(rotation);
     c.drawImage(image,...rect,-w/2,-h,w,h); c.restore();
   }
-  function dressedHead(c,who,x,y,h,rotation=0) {
+  function dressedHead(c,who,x,y,h,rotation=0,wearingHelmet=true) {
     c.save();c.translate(x,y);c.rotate(rotation);
     if(who==='bride'){
       for(const [ex,tilt] of [[-h*.2,-.2],[h*.18,.18]]){
@@ -77,7 +77,7 @@
       }
     }
     head(c,who,0,0,h);
-    if(who==='groom' && helmet.complete && helmet.naturalWidth){
+    if(who==='groom' && wearingHelmet && helmet.complete && helmet.naturalWidth){
       // Fit the original cutout over the hair and forehead, above the eyes.
       const helmetH = h * .70;
       const helmetW = helmetH * helmet.naturalWidth / helmet.naturalHeight;
@@ -89,21 +89,21 @@
     }
     c.restore();
   }
-  function character(c,who,x,foot,phase,duck=false,lift=0,throwing=false,caught=false) {
+  function character(c,who,x,foot,phase,duck=false,lift=0,throwing=false,caught=false,wearingHelmet=true) {
     c.save();c.translate(x,foot-lift);
     const isBride=who==='bride',wave=Math.sin(phase)*(caught?0:8),skin='#e0ad94';
     if(!isBride){
       if(duck){
         ellipse(c,-4,-19,33,20,'#b77f4b');ellipse(c,0,-18,23,15,'#e0b77c');
         line(c,[[-22,-9],[-25,-3],[-12,-3]],'#825332',9);line(c,[[13,-8],[23,-3],[31,-3]],'#825332',9);
-        dressedHead(c,'groom',24,-11,37,-.58);
+        dressedHead(c,'groom',24,-11,37,-.58,wearingHelmet);
       }else{
         line(c,[[-13,-15],[-15+wave,-3]],'#976139',12);line(c,[[12,-15],[14-wave,-3]],'#976139',12);
         ellipse(c,0,-38,30,33,'#b77f4b');ellipse(c,5,-36,20,26,'#e0b77c');
         for(let i=0;i<18;i++){const a=i*2.4,rx=Math.cos(a)*(13+i%4*3),ry=-37+Math.sin(a)*24;line(c,[[rx,ry],[rx+2,ry+2]],i%2?'#d7a874':'#aa7343',1);}
         line(c,[[-24,-49],[-31,-34+wave*.4]],'#b77f4b',13);line(c,[[24,-48],[31,-34-wave*.4]],'#b77f4b',13);
         ellipse(c,-31,-33+wave*.4,6,6,'#8a5837');ellipse(c,31,-33-wave*.4,6,6,'#8a5837');
-        dressedHead(c,'groom',0,-61,65,Math.sin(phase)*.025);
+        dressedHead(c,'groom',0,-61,65,Math.sin(phase)*.025,wearingHelmet);
       }
     }else{
       line(c,[[-8,-22],[-14+wave*.6,-3]],'#292531',7);line(c,[[8,-22],[15-wave*.6,-3]],'#292531',7);
@@ -189,8 +189,22 @@
     character(ctx,'bride',brideX,ground,phase+.8,false,engine.brideLift,engine.warning?.type,engine.state==='over');
     if(engine.state==='caught'||engine.state==='over') {
       ctx.save();ctx.translate(engine.heroX,ground-engine.lift*(1-catchRatio));ctx.rotate(catchRatio*.85);
-      character(ctx,'groom',0,0,phase,false,0,false,true);ctx.restore();
-    } else character(ctx,'groom',engine.heroX,ground,phase,engine.ducking,engine.lift);
+      character(ctx,'groom',0,0,phase,false,0,false,true,!engine.helmetLoss);ctx.restore();
+    } else character(ctx,'groom',engine.heroX,ground,phase,engine.ducking,engine.lift,false,false,!engine.helmetLoss);
+    if(engine.helmetLoss && helmet.naturalWidth){
+      const {time, lift} = engine.helmetLoss;
+      const age = engine.time - time + engine.caughtTime;
+      if(age < .95){
+        const h = 45.5;
+        const w = h * helmet.naturalWidth / helmet.naturalHeight;
+        ctx.save();
+        ctx.translate(engine.heroX + age * 290, ground - 124 - lift - age * 250 + age * age * 520);
+        ctx.rotate(age * 11);
+        ctx.globalAlpha = Math.min(1, (.95 - age) * 8);
+        ctx.drawImage(helmet,-w/2,-h/2,w,h);
+        ctx.restore();
+      }
+    }
     for(const [name,x,color] of [['Chan',brideX,'#f6b6cf'],['Tùn',engine.heroX,'#f4d391']]){
       ctx.fillStyle='#172039dd';ctx.beginPath();ctx.roundRect(x-24,ground+10,48,21,8);ctx.fill();
       ctx.font='600 14px "Be Vietnam Pro",sans-serif';ctx.textAlign='center';ctx.fillStyle=color;ctx.fillText(name,x,ground+25);

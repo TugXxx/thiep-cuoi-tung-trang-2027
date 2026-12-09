@@ -46,7 +46,14 @@ for(const type of ['broom','slipper']) {
       advance(e,arrival-lead);e.duck();advance(e,lead+.6);
       assert.equal(e.state,'running',type+' at '+arrival+' offset '+offset);assert.equal(e.passed,1);
     }
-    const e=isolated(type);advance(e,4);assert.equal(e.state,'over');assert.equal(e.cause,type);
+    const e=isolated(type);
+    e.queue.push(Runner.encounter(type,5));
+    advance(e,4);
+    assert.equal(e.state,'running');
+    assert.ok(e.helmetLoss);
+    advance(e,2);
+    assert.equal(e.state,'over');
+    assert.equal(e.cause,type);
   });
 }
 test('jump and crouch durations shorten with pace while held input cannot extend an action',()=>{
@@ -126,7 +133,7 @@ test('reset repeats the same course and clears the previous outcome',()=>{
 
 test('all throws require crouching: jumping high over their drawn lane still loses',()=>{
   for(const type of ['broom','slipper'])for(const arrival of [4,500]){
-    const e=isolated(type,arrival);advance(e,arrival-.5);e.jump();advance(e,.7);assert.equal(e.state,'caught');assert.equal(e.cause,type);
+    const e=isolated(type,arrival);e.helmetLoss={time:0,lift:0};advance(e,arrival-.5);e.jump();advance(e,.7);assert.equal(e.state,'caught');assert.equal(e.cause,type);
   }
 });
 test('obstacle rhythm, throw speed and action duration all scale with difficulty',()=>{
