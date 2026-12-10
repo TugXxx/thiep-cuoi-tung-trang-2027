@@ -179,6 +179,10 @@
   galleryPrev.addEventListener('click', () => scrollGallery(-1));
   galleryNext.addEventListener('click', () => scrollGallery(1));
   galleryGrid.addEventListener('scroll', updateGalleryButtons, {passive: true});
+  galleryGrid.addEventListener('pointerdown', () => galleryGrid.setAttribute('data-pointer-focus', ''));
+  document.addEventListener('keydown', () => {
+    galleryGrid.removeAttribute('data-pointer-focus');
+  });
   window.addEventListener('resize', updateGalleryButtons);
   $('gallery-close').addEventListener('click', () => galleryViewer.close());
   galleryViewer.addEventListener('click', event => {

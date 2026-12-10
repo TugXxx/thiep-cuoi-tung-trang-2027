@@ -540,8 +540,22 @@ h1,h2,h3,h4,.couple-names,.opening-names,.footer-names{font-family:var(--font-he
   cursor: zoom-in;
 }
 
+.gallery-grid:focus {
+  outline: none;
+}
+
+.gallery-grid:focus-visible:not([data-pointer-focus]) {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
 .gallery-photo:focus-visible {
   outline-offset: -4px;
+}
+
+.gallery-grid[data-pointer-focus] .gallery-photo:focus {
+  outline: none;
 }
 
 .gallery-placeholder {
