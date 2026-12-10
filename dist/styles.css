@@ -644,13 +644,7 @@ h1,h2,h3,h4,.couple-names,.opening-names,.footer-names{font-family:var(--font-he
 @media (max-width: 600px) {
   .gallery-grid {
     --photo-gap: 10px;
-    grid-template-rows: repeat(2, auto);
-    grid-auto-columns: 100%;
-  }
-
-  .gallery-frame {
-    aspect-ratio: auto;
-    height: clamp(126px, 25vh, 210px);
-    height: clamp(126px, 25svh, 210px);
+    grid-template-rows: auto;
+    grid-auto-columns: calc((100% - var(--photo-gap)) / 2);
   }
 }
