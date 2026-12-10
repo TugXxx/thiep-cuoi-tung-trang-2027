@@ -19,7 +19,7 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const width = rules.width, height = rules.height, ground = rules.ground;
   let raf = 0, last = 0, previousState = '', originFocus, scrollY = 0;
-  let best = window.WeddingGuest?.getProfile()?.best || 0, assetsReady = false, pointerStart = null, previousWarning = '';
+  let best = window.WeddingGuest?.getProfile()?.best || 0, pointerStart = null, previousWarning = '';
   let runId = null, starting = false, closing = false, savePromise = null, saveFailed = false;
   let portrait = false, countdown = 0, boardOpen=false, resumeAfterBoard=false, boardRequest=0, ownsFullscreen=false;
   let leaseUntil = 0, heartbeatTimer = 0;
@@ -32,19 +32,16 @@
     image.onerror = () => resolve(false);
     image.src = src;
   });
-  const images = Promise.all([
+  Promise.all([
     loadImage(groom, './game/groom-faces.png'),
     loadImage(bride, './game/bride-face-v2.png'),
     loadImage(helmet, './game/tun-helmet.png'),
-    ...Object.values(sprites).map(item=>loadImage(item.image,item.src))
-  ]).then(result => {
-    assetsReady = result.every(Boolean);
-    primary.disabled = !assetsReady || portrait;
-    $('runner-loading').hidden = assetsReady;
-    $('runner-loading').textContent = assetsReady ? '' : 'Chưa tải được ảnh nhân vật. Đóng game rồi mở lại để thử lại.';
+    ...Object.values(sprites).map(item => loadImage(item.image, item.src))
+  ]).then(() => {
     renderPreview();
     if (dialog.open) render();
   });
+  $('runner-loading').hidden = true;
   function line(c, points, color, size) {
     c.beginPath(); c.moveTo(...points[0]);
     for (const p of points.slice(1)) c.lineTo(...p);
@@ -54,7 +51,19 @@
     c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fillStyle = color; c.fill();
   }
   function sprite(c,key,x,y,w,h,angle=0) {
-    const item=sprites[key];if(!item?.image?.naturalWidth)return;
+    const item = sprites[key];
+    if (!item?.image?.naturalWidth) {
+      const icon = key.startsWith('slipper_') ? '🩴' : {rock:'🪨', bush:'🌿', broom:'🧹', beer_bottle:'🍺'}[key];
+      if (icon) {
+        c.save();
+        c.font = Math.round(Math.min(w * 1.5, h)) + 'px sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(icon, x, y, w);
+        c.restore();
+      }
+      return;
+    }
     c.save();c.translate(x,y);c.rotate(angle);
     c.drawImage(item.image,...item.crop,-w/2,-h/2,w,h);c.restore();
   }
@@ -70,7 +79,11 @@
   function slipper(c,x,y,angle=0,color=0){sprite(c,'slipper_'+slipperColors[color%5],x,y,66,32,angle);}
   function head(c, who, x, y, h, rotation = 0) {
     const image = who === 'bride' ? bride : groom;
-    if (!image.complete || !image.naturalWidth) return;
+    if (!image.complete || !image.naturalWidth) {
+      ellipse(c, x, y-h*.48, h*.35, h*.42, '#e0ad94');
+      for (const dx of [-.12,.12]) ellipse(c, x+h*dx, y-h*.5, h*.035, h*.045, '#382c38');
+      return;
+    }
     // Crop rectangles isolate the actual extracted heads; the atlas's other half is unused.
     const rect = who === 'bride' ? [175,35,935,1155] : [190,75,570,805];
     const w = h * rect[2] / rect[3];
@@ -330,7 +343,7 @@
     $('runner-rotate').hidden=!portrait||boardOpen;
     dialog.querySelector('.runner-shell').inert=portrait||boardOpen;
     if(portrait && (engine.state==='running'||countdown>0))pauseGame();
-    primary.disabled=!assetsReady||portrait||starting||closing;
+    primary.disabled=portrait||starting||closing;
     render();
     if(orientationChanged&&!boardOpen)(portrait?$('runner-rotate-back'):primary).focus({preventScroll:true});
   }
@@ -366,10 +379,9 @@
     engine.reset();previousState='';previousWarning='';last=0;countdown=0;
     $('runner-countdown').hidden=true;
     $('runner-save-status').hidden=true;
-    primary.disabled=!assetsReady||portrait;
+    primary.disabled=portrait;
     fullscreenState();raf=requestAnimationFrame(frame);
     primary.focus({preventScroll:true});
-    if(!assetsReady) images.then(()=>primary.focus({preventScroll:true}));
   }
   async function closeGame() {
     if(starting||closing)return;
@@ -550,7 +562,7 @@
     return savePromise;
   }
   primary.addEventListener('click',async()=>{
-    if(!assetsReady||starting||closing||portrait||countdown) return;
+    if(starting||closing||portrait||countdown) return;
     if(savePromise || saveFailed) {if(!await saveRun())return;}
     if(engine.state==='paused' && runId) {
       starting=true;primary.disabled=true;
