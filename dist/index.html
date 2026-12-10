@@ -12,12 +12,12 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=27">
+  <link rel="stylesheet" href="./styles.css?v=28">
   <link rel="stylesheet" href="./runner.css?v=20">
   <link rel="stylesheet" href="./guest.css?v=19">
-  <script src="./config.js?v=14" defer></script>
+  <script src="./config.js?v=15" defer></script>
   <script src="./music.js?v=12" defer></script>
-  <script src="./app.js?v=18" defer></script>
+  <script src="./app.js?v=19" defer></script>
   <script src="./guest.js?v=16" defer></script>
   <script src="./runner-engine.js?v=22" defer></script>
   <script src="./game-assets.js?v=12" defer></script>
@@ -158,7 +158,19 @@
         <div class="countdown-row reveal"><p id="countdown" aria-live="off">Hẹn gặp nhau ngày 18.03.2027</p><a class="text-link calendar-link" id="calendar-link" href="./wedding.ics" download><svg aria-hidden="true"><use href="#calendar-icon"/></svg>Lưu ngày mời tiệc</a></div>
       </section>
 
-      <section class="gallery-section section-shell" id="gallery-section" aria-labelledby="gallery-title"><div class="section-heading"><div><p class="eyebrow">NHỮNG KHOẢNH KHẮC</p><h2 id="gallery-title">Cùng nhau <em>lưu giữ.</em></h2></div><p>Ảnh cưới của chúng mình<br>sẽ sớm được bật mí.</p></div><div id="gallery-grid" class="gallery-grid"></div></section>
+      <section class="gallery-section section-shell" id="gallery-section" aria-labelledby="gallery-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">NHỮNG KHOẢNH KHẮC</p><h2 id="gallery-title">Cùng nhau <em>lưu giữ.</em></h2></div>
+        </div>
+        <div id="gallery-grid" class="gallery-grid" role="region" aria-label="Dải ảnh cưới" tabindex="0"></div>
+        <div class="gallery-controls">
+          <p>Vuốt ngang để xem thêm ảnh.</p>
+          <div class="gallery-buttons">
+            <button id="gallery-prev" type="button" aria-controls="gallery-grid" aria-label="Xem ảnh trước" disabled>←</button>
+            <button id="gallery-next" type="button" aria-controls="gallery-grid" aria-label="Xem ảnh sau">→</button>
+          </div>
+        </div>
+      </section>
 
 
 
@@ -198,6 +210,10 @@
         <div class="game-bottom-action"><p><strong>Điện thoại:</strong> Xoay ngang màn hình trước khi bấm <strong>Vào game</strong>.</p><button type="button" class="button button-primary game-launch" data-open-game><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h8c3 0 5 10 3 11-2 1-4-3-5-3h-4c-1 0-3 4-5 3C3 17 5 7 8 7Z"/><path d="M8 9v5m-2.5-2.5h5M15 10h.1M17 12h.1"/></svg>Vào game</button><p>Điện thoại: vuốt lên để nhảy, xuống để cúi.<br>Máy tính: Space / ↑ để nhảy, ↓ để cúi.</p></div>
       </section>
   </div>
+  <dialog class="gallery-viewer" id="gallery-viewer" aria-label="Xem ảnh cưới">
+    <button type="button" class="gallery-close" id="gallery-close" aria-label="Đóng ảnh" autofocus>×</button>
+    <img id="gallery-full-image" alt="">
+  </dialog>
   <dialog id="guest-dialog" class="guest-dialog" aria-labelledby="guest-title" aria-describedby="guest-intro">
     <div class="guest-shell"><svg class="guest-rings" aria-hidden="true"><use href="#rings"/></svg><p class="eyebrow">XUÂN TÙNG VÀ THUỲ TRANG</p><h2 id="guest-title">Lời mời của chúng mình</h2><p id="guest-intro">Điền lời hẹn bên dưới để xem thiệp. Bạn cũng có thể chọn tên đã đăng ký hoặc chơi ẩn danh.</p>
       <form id="guest-form">

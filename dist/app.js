@@ -116,38 +116,78 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
-  if (Array.isArray(data.gallery) && data.gallery.length) {
-    for (const [i, item] of data.gallery.entries()) {
-      if (!item || typeof item.src !== 'string') continue;
-      const frame = document.createElement('figure');
-      frame.className = 'gallery-frame';
-      if (item.src.trim()) {
-        const image = document.createElement('img'); image.src = item.src;
-        image.alt = item.alt || `Ảnh cưới của ${groom} và ${bride}, ảnh ${i+1}`;
-        image.style.objectPosition = item.position || '50% 50%';
-        image.loading = 'lazy'; image.decoding = 'async'; frame.appendChild(image);
-      } else {
-        frame.classList.add('gallery-placeholder');
-        frame.setAttribute('aria-label', 'Khung ảnh cưới, sẽ bổ sung ảnh sau');
-        const ornament = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        ornament.setAttribute('aria-hidden', 'true');
-        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-        use.setAttribute('href', '#rings'); ornament.appendChild(use);
-        const title = document.createElement('span'); title.className = 'gallery-slot-title';
-        title.textContent = item.label || 'Một ngày chung đôi';
-        const note = document.createElement('span'); note.className = 'gallery-slot-note';
-        note.textContent = 'Ảnh cưới sẽ sớm có mặt';
-        frame.append(ornament, title, note);
-      }
-      $('gallery-grid').appendChild(frame);
-    }
-    $('gallery-section').hidden = $('gallery-grid').children.length === 0;
-    if (data.gallery.every(item => item && item.src && item.src.trim())) {
-      document.querySelector('#gallery-section .section-heading > p').hidden = true;
-    }
-  } else $('gallery-section').hidden = true;
+  const galleryGrid = $('gallery-grid');
+  const galleryPrev = $('gallery-prev');
+  const galleryNext = $('gallery-next');
+  const galleryViewer = $('gallery-viewer');
+  const galleryFullImage = $('gallery-full-image');
 
+  function openGalleryImage(image) {
+    galleryFullImage.src = image.currentSrc || image.src;
+    galleryFullImage.alt = image.alt;
+    galleryViewer.showModal();
+  }
+
+  const galleryItems = Array.isArray(data.gallery) ? data.gallery.slice(0, 20) : [];
+  for (const [index, item] of galleryItems.entries()) {
+    const src = typeof item?.src === 'string' ? item.src.trim() : '';
+    if (src) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'gallery-frame gallery-photo';
+      const image = document.createElement('img');
+      image.src = src;
+      image.alt = item.alt || `Ảnh cưới số ${index + 1}`;
+      image.style.objectPosition = item.position || '50% 50%';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      button.setAttribute('aria-label', `Mở ảnh lớn: ${image.alt}`);
+      button.addEventListener('click', () => openGalleryImage(image));
+      button.append(image);
+      galleryGrid.append(button);
+      continue;
+    }
+
+    const frame = document.createElement('div');
+    frame.className = 'gallery-frame gallery-placeholder';
+    const ornament = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    ornament.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '#rings');
+    ornament.append(use);
+    const title = document.createElement('span');
+    title.className = 'gallery-slot-title';
+    title.textContent = item?.label || `Ảnh ${index + 1}`;
+    frame.append(ornament, title);
+    galleryGrid.append(frame);
+  }
+
+  function updateGalleryButtons() {
+    const end = galleryGrid.scrollWidth - galleryGrid.clientWidth;
+    galleryPrev.disabled = galleryGrid.scrollLeft <= 1;
+    galleryNext.disabled = galleryGrid.scrollLeft >= end - 1;
+  }
+
+  function scrollGallery(direction) {
+    const [first, second] = galleryGrid.children;
+    if (!second) return;
+    const distance = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    galleryGrid.scrollBy({left: direction * distance, behavior: motionReduced ? 'auto' : 'smooth'});
+  }
+
+  galleryPrev.addEventListener('click', () => scrollGallery(-1));
+  galleryNext.addEventListener('click', () => scrollGallery(1));
+  galleryGrid.addEventListener('scroll', updateGalleryButtons, {passive: true});
+  window.addEventListener('resize', updateGalleryButtons);
+  $('gallery-close').addEventListener('click', () => galleryViewer.close());
+  galleryViewer.addEventListener('click', event => {
+    if (event.target === galleryViewer) galleryViewer.close();
+  });
+  galleryViewer.addEventListener('close', () => galleryFullImage.removeAttribute('src'));
+
+  $('gallery-section').hidden = galleryItems.length === 0;
   $('mobile-gallery-link').hidden = $('gallery-section').hidden;
+  updateGalleryButtons();
   const sectionNav = $('mobile-section-nav');
   const mobileLayout = window.matchMedia('(max-width: 800px)');
   const sectionLinks = Array.from(sectionNav.querySelectorAll('a'), link => ({

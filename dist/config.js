@@ -36,6 +36,23 @@ window.WEDDING_DATA = {
   gallery: [
     { src: '', label: 'Chúng mình', alt: 'Ảnh cưới Nguyễn Xuân Tùng và Lê Thuỳ Trang', position: '50% 50%' },
     { src: '', label: 'Ngày chung đôi', alt: 'Khoảnh khắc ngày chung đôi', position: '50% 50%' },
-    { src: '', label: 'Mãi về sau', alt: 'Ảnh kỷ niệm của hai vợ chồng', position: '50% 50%' }
+    { src: '', label: 'Mãi về sau', alt: 'Ảnh kỷ niệm của hai vợ chồng', position: '50% 50%' },
+    { src: '', label: 'Ảnh 4' },
+    { src: '', label: 'Ảnh 5' },
+    { src: '', label: 'Ảnh 6' },
+    { src: '', label: 'Ảnh 7' },
+    { src: '', label: 'Ảnh 8' },
+    { src: '', label: 'Ảnh 9' },
+    { src: '', label: 'Ảnh 10' },
+    { src: '', label: 'Ảnh 11' },
+    { src: '', label: 'Ảnh 12' },
+    { src: '', label: 'Ảnh 13' },
+    { src: '', label: 'Ảnh 14' },
+    { src: '', label: 'Ảnh 15' },
+    { src: '', label: 'Ảnh 16' },
+    { src: '', label: 'Ảnh 17' },
+    { src: '', label: 'Ảnh 18' },
+    { src: '', label: 'Ảnh 19' },
+    { src: '', label: 'Ảnh 20' }
   ]
 };
