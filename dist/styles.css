@@ -426,12 +426,12 @@ h1,h2,h3,h4,.couple-names,.opening-names,.footer-names{font-family:var(--font-he
 
 @media (max-width: 800px) {
   .days-section {
-    --event-group-space: clamp(19px, calc(3.4svh + 5px), 32px);
+    --event-group-space: clamp(28.5px, calc(5.1svh + 7.5px), 48px);
     padding-block: 22px 26px;
   }
 
   .days-section .section-heading {
-    margin-bottom: 27px;
+    margin-bottom: 40.5px;
     margin-bottom: var(--event-group-space);
   }
 
@@ -479,7 +479,7 @@ h1,h2,h3,h4,.couple-names,.opening-names,.footer-names{font-family:var(--font-he
   }
 
   .days-section .lunar-year-note {
-    margin-top: 27px;
+    margin-top: 40.5px;
     margin-top: var(--event-group-space);
     font-size: 12px;
     line-height: 1.4;
