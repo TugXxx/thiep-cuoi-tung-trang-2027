@@ -12,12 +12,12 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=14">
+  <link rel="stylesheet" href="./styles.css?v=15">
   <link rel="stylesheet" href="./runner.css?v=20">
   <link rel="stylesheet" href="./guest.css?v=19">
   <script src="./config.js?v=12" defer></script>
   <script src="./music.js?v=12" defer></script>
-  <script src="./app.js?v=13" defer></script>
+  <script src="./app.js?v=14" defer></script>
   <script src="./guest.js?v=16" defer></script>
   <script src="./runner-engine.js?v=22" defer></script>
   <script src="./game-assets.js?v=12" defer></script>
@@ -76,6 +76,22 @@
       <a class="wordmark" href="#invitation" aria-label="Về đầu thiệp"><svg aria-hidden="true"><use href="#rings"/></svg><span>Ngày chung đôi</span></a>
       <nav aria-label="Nội dung thiệp"><a href="#our-day">Ngày của chúng mình</a><a href="#venue">Địa điểm</a><a href="#gifts">Gửi quà mừng</a><a href="#rsvp" class="nav-rsvp">Xác nhận tham dự</a></nav>
     </header>
+
+    <nav class="mobile-section-nav" id="mobile-section-nav" aria-label="Các mục trong thiệp">
+      <div class="mobile-section-links">
+        <div class="mobile-section-row">
+          <a href="#invitation" aria-current="location">Lời mời</a>
+          <a href="#our-day">Lịch cưới</a>
+          <a href="#venue">Địa điểm</a>
+          <a href="#gallery-section" id="mobile-gallery-link">Ảnh cưới</a>
+        </div>
+        <div class="mobile-section-row">
+          <a href="#rsvp">Xác nhận</a>
+          <a href="#gifts">Gửi quà</a>
+          <a href="#love-game">Mini game</a>
+        </div>
+      </div>
+    </nav>
 
     <main>
       <section class="hero section-shell" id="invitation" aria-labelledby="hero-title">
@@ -192,7 +208,6 @@
         <div class="leaderboard-wrap"><div class="leaderboard-heading"><h3>Bảng xếp hạng</h3><button id="leaderboard-refresh" type="button" class="text-link">Cập nhật</button></div><p id="leaderboard-note">Mỗi khách chỉ giữ một điểm cao nhất. Thứ hạng nhận quà còn phụ thuộc việc có mặt tại lễ thành hôn.</p><ol id="leaderboard" class="leaderboard" aria-label="Xếp hạng người chơi"></ol><p id="leaderboard-status" role="status">Đang tải bảng điểm…</p><div class="prize-confirmed"><h4>Top 3 có mặt đã đối chiếu</h4><ol id="prize-winners"></ol><p id="prize-winners-note">Danh sách này sẽ được cập nhật sau khi hai bạn đối chiếu sự có mặt tại lễ thành hôn.</p><h4>Giải vắng mặt đã đối chiếu</h4><ol id="prize-absent-winners"></ol><p id="prize-absent-note">Chưa có người vắng mặt được đối chiếu để xét giải.</p></div></div>
         <div class="game-bottom-action"><button type="button" class="button button-primary game-launch" data-open-game><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h8c3 0 5 10 3 11-2 1-4-3-5-3h-4c-1 0-3 4-5 3C3 17 5 7 8 7Z"/><path d="M8 9v5m-2.5-2.5h5M15 10h.1M17 12h.1"/></svg>Vào game</button><p>Điện thoại quay ngang: vuốt lên để nhảy, xuống để cúi.<br>Máy tính: Space / ↑ để nhảy, ↓ để cúi.</p></div>
       </section>
-    <div class="mobile-rsvp"><a class="button button-primary" href="#rsvp">Xác nhận tham dự</a></div>
   </div>
   <dialog id="guest-dialog" class="guest-dialog" aria-labelledby="guest-title" aria-describedby="guest-intro">
     <div class="guest-shell"><svg class="guest-rings" aria-hidden="true"><use href="#rings"/></svg><p class="eyebrow">NGUYỄN TÙNG &amp; LÊ TRANG</p><h2 id="guest-title">Lời mời của chúng mình</h2><p id="guest-intro">Điền lời hẹn bên dưới để xem thiệp. Bạn cũng có thể chọn tên đã đăng ký hoặc chơi ẩn danh.</p>

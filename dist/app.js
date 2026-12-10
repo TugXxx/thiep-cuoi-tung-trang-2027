@@ -43,14 +43,6 @@
       if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
     }), { threshold: .08 });
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-    const mobileBar = document.querySelector('.mobile-rsvp');
-    const hiddenSections = new Set();
-    const rsvpObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => { if(entry.isIntersecting) hiddenSections.add(entry.target); else hiddenSections.delete(entry.target); });
-      mobileBar.classList.toggle('is-hidden', hiddenSections.size > 0);
-    }, { threshold: .1 });
-    rsvpObserver.observe($('rsvp'));
-    rsvpObserver.observe($('love-game'));
   } else document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-visible'));
 
   let opened = false;
@@ -155,6 +147,39 @@
       document.querySelector('#gallery-section .section-heading > p').hidden = true;
     }
   } else $('gallery-section').hidden = true;
+
+  $('mobile-gallery-link').hidden = $('gallery-section').hidden;
+  const sectionNav = $('mobile-section-nav');
+  const mobileLayout = window.matchMedia('(max-width: 800px)');
+  const sectionLinks = Array.from(sectionNav.querySelectorAll('a'), link => ({
+    link,
+    section: $(link.hash.slice(1))
+  })).filter(({section}) => section && !section.hidden);
+  let currentSectionLink = sectionLinks[0].link;
+  let sectionFrame = 0;
+
+  function updateSectionNav() {
+    sectionFrame = 0;
+    if (!mobileLayout.matches) return;
+    const readingLine = sectionNav.getBoundingClientRect().bottom + 18;
+    let next = sectionLinks[0].link;
+    for (const {link, section} of sectionLinks) {
+      if (section.getBoundingClientRect().top > readingLine) break;
+      next = link;
+    }
+    if (currentSectionLink === next) return;
+    currentSectionLink.removeAttribute('aria-current');
+    next.setAttribute('aria-current', 'location');
+    currentSectionLink = next;
+  }
+  function scheduleSectionNav() {
+    if (mobileLayout.matches && !sectionFrame) {
+      sectionFrame = window.requestAnimationFrame(updateSectionNav);
+    }
+  }
+  window.addEventListener('scroll', scheduleSectionNav, {passive: true});
+  window.addEventListener('resize', scheduleSectionNav);
+  scheduleSectionNav();
 
   document.querySelectorAll('[data-copy-account]').forEach(button => {
     const originalLabel = button.textContent;
