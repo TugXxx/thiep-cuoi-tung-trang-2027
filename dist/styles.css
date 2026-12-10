@@ -123,7 +123,7 @@ h1,h2,h3,h4,.couple-names,.opening-names,.footer-names{font-family:var(--font-he
 .guest-name {
   margin: 0 0 16px;
   color: var(--wine);
-  font: 600 clamp(38px, 4.1vw, 58px)/1.05 var(--font-heading);
+  font: 600 clamp(30px, calc(22px + 1.55vw), 46px)/1.05 var(--font-heading);
   letter-spacing: -.02em;
   overflow-wrap: anywhere;
   text-wrap: balance;
@@ -135,8 +135,3 @@ h1,h2,h3,h4,.couple-names,.opening-names,.footer-names{font-family:var(--font-he
   font: 500 clamp(22px, 2vw, 27px)/1.25 var(--font-heading);
 }
 
-@media (max-width: 800px) {
-  .guest-name {
-    font-size: clamp(34px, 6.5vw, 50px);
-  }
-}
