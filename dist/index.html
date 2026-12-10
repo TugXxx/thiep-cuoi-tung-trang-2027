@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=17">
+  <link rel="stylesheet" href="./styles.css?v=18">
   <link rel="stylesheet" href="./runner.css?v=20">
   <link rel="stylesheet" href="./guest.css?v=19">
   <script src="./config.js?v=12" defer></script>
@@ -147,27 +147,35 @@
             <p id="venue-address">Thôn Đại Lộc, xã Triệu Lộc, tỉnh Thanh Hóa</p>
             <div class="venue-directions">
               <article class="venue-home" aria-labelledby="groom-house-title">
-                <p class="venue-home-side" id="groom-house-title">NHÀ TRAI</p>
-                <h4 data-groom>Nguyễn Tùng</h4>
+                <h4 id="groom-house-title">Nhà trai</h4>
                 <div class="venue-parents">
-                  <p><strong>Bố:</strong> Nguyễn Xuân Giao</p>
-                  <p><strong>Mẹ:</strong> Trương Thị Điểm</p>
+                  <p>Bố: Nguyễn Xuân Giao</p>
+                  <p>Mẹ: Trương Thị Điểm</p>
                 </div>
-                <p class="venue-coordinates" id="coordinates-groom">19.974423, 105.839431</p>
                 <a id="map-groom" class="button button-light" href="https://maps.app.goo.gl/Rmae4Svq9zTT6Nqt5" target="_blank" rel="noopener noreferrer">Chỉ đường nhà trai</a>
               </article>
               <article class="venue-home" aria-labelledby="bride-house-title">
-                <p class="venue-home-side" id="bride-house-title">NHÀ GÁI</p>
-                <h4 data-bride>Lê Trang</h4>
+                <h4 id="bride-house-title">Nhà gái</h4>
                 <div class="venue-parents">
-                  <p><strong>Bố:</strong> Lê Trung Bảy</p>
-                  <p><strong>Mẹ:</strong> Tống Thị Lâm</p>
+                  <p>Bố: Lê Trung Bảy</p>
+                  <p>Mẹ: Tống Thị Lâm</p>
                 </div>
-                <p class="venue-coordinates" id="coordinates-bride">19.970606, 105.8383117</p>
                 <a id="map-bride" class="button button-light" href="https://www.google.com/maps/place/T%E1%BA%A1p+H%C3%B3a+B%E1%BA%A3y+L%C3%A2m/@19.9706139,105.8380842,19z/data=!4m6!3m5!1s0x31365e3722496b1d:0x671352a49cfc2cbe!8m2!3d19.970606!4d105.8383117!16s%2Fg%2F11rc1pl5n9?entry=ttu&amp;g_ep=EgoyMDI2MTIwNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">Chỉ đường nhà gái</a>
               </article>
             </div>
-            <p class="venue-map-note">Chọn nhà trai hoặc nhà gái để mở Google Maps.</p>
+            <details class="venue-coordinate-details">
+              <summary>Xem tọa độ hai nhà</summary>
+              <dl class="venue-coordinate-list">
+                <div>
+                  <dt>Nhà trai</dt>
+                  <dd id="coordinates-groom">19.974423, 105.839431</dd>
+                </div>
+                <div>
+                  <dt>Nhà gái</dt>
+                  <dd id="coordinates-bride">19.970606, 105.8383117</dd>
+                </div>
+              </dl>
+            </details>
             <p class="venue-time" id="venue-time" hidden></p>
             <p id="venue-time-note">Giờ đón khách sẽ được cập nhật sau.</p>
           </div>
