@@ -23,6 +23,7 @@
   let runId = null, starting = false, closing = false, savePromise = null, saveFailed = false;
   let portrait = false, countdown = 0, boardOpen=false, resumeAfterBoard=false, boardRequest=0, ownsFullscreen=false;
   let leaseUntil = 0, heartbeatTimer = 0;
+  let resultRunId = null;
   const groom = new Image(), bride = new Image(), helmet = new Image();
   const sprites=Object.fromEntries(Object.entries(window.WEDDING_GAME_ASSETS||{}).map(([key,value])=>[key,{...value,image:new Image()}]));
   const slipperColors=['yellow','red','green','blue','pink'];
@@ -193,6 +194,22 @@
     c.beginPath();c.moveTo(x-5,y-1);c.lineTo(x,y+6);c.lineTo(x+6,y-1);c.fill();
     c.fillStyle='#64324d';c.textAlign='center';c.fillText(text,x,y-10);
   }
+  const obstacleNames = {rock: 'Đá', bush: 'Bụi cây', broom: 'Chổi', slipper: 'Dép'};
+  const lossMessages = {
+    rock: 'Tùn vấp đá! Lần sau nhảy qua hoặc để dành một lượt bia để phá đá nhé.',
+    bush: 'Tùn vấp bụi cây! Nhảy qua hoặc dùng một lượt bia để dẫm bẹp cây nhé.',
+    broom: 'Tùn trúng chổi khi đã mất mũ! Cúi xuống lúc Chan ném nhé.',
+    slipper: 'Tùn trúng dép khi đã mất mũ! Cúi xuống lúc dép bay tới nhé.'
+  };
+  function obstacleHint(cue, charges) {
+    if (!cue) return '';
+    const name = obstacleNames[cue.type];
+    if (cue.action === 'duck') {
+      return cue.urgent ? name + ' phía sau! Cúi xuống!' : 'Chan sắp ném ' + name.toLowerCase() + '!';
+    }
+    if (charges > 0) return name + ' · ' + charges + ' lượt bia · Chạy thẳng hoặc nhảy để dành';
+    return name + ' phía trước! ' + (cue.urgent ? 'Nhảy qua!' : 'Chuẩn bị nhảy!');
+  }
   function render() {
     ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
     background(ctx,width,height,ground,engine.scroll,engine.time);
@@ -243,12 +260,10 @@
     } else if(engine.state==='caught'||engine.state==='over') speech(ctx,'Bắt được Tùn rồi!',Math.max(83,brideX),ground-139);
     setText('runner-distance',Math.floor(engine.distance));
     setText('runner-best',best);
-    setText('runner-passed',`${engine.passed} chướng ngại đã né`);
+    setText('runner-passed',`${engine.passed} chướng ngại đã vượt`);
     setText('runner-speed',`Tốc độ ${Math.round(engine.speed)} / 1000`);
     setText('runner-beer-status',engine.rockCharges ? `Lượt phá đá/cây ×${engine.rockCharges}` : '');
-    const warning=engine.cue();
-    const object=warning?.type==='broom'?'Chổi':warning?.type==='slipper'?'Dép':warning?.type==='bush'?'Bụi cây':'Đá';
-    const warningText=warning?(warning.action==='duck'?(warning.urgent?`${object} phía sau! Cúi xuống!`:`Chan sắp ném ${object.toLowerCase()}!`):`${object} phía trước! ${warning.urgent?'Nhảy qua!':'Chuẩn bị nhảy!'}`):'';
+    const warningText = obstacleHint(engine.cue(), engine.rockCharges);
     $('runner-warning').hidden = !warningText || engine.state!=='running';
     setText('runner-warning',warningText);
     if(warningText!==previousWarning && engine.state==='running') { status.textContent=warningText;previousWarning=warningText; }
@@ -274,8 +289,8 @@
     } else if(engine.state==='over') {
       const meters=Math.floor(engine.distance);
       $('runner-panel-title').textContent='Chan bắt được Tùn rồi!';
-      $('runner-panel-copy').textContent='Về nhà rửa bát thôi! Thử lại xem chú rể chạy được xa hơn không nhé.';
-      $('runner-result').textContent=`${meters} m · Né được ${engine.passed} lần`;
+      $('runner-panel-copy').textContent=lossMessages[engine.cause] || 'Về nhà rửa bát thôi!';
+      $('runner-result').textContent=`${meters} m · Vượt ${engine.passed} chướng ngại`;
       $('runner-result').hidden=false;$('runner-instructions').hidden=true;
       primary.textContent='Chạy lại';status.textContent=`Chan bắt được Tùn. Bạn chạy được ${meters} mét.`;
       saveRun();
@@ -352,7 +367,8 @@
     dialog.close();cancelAnimationFrame(raf);raf=0;engine.reset();
     boardOpen=false;$('runner-board').hidden=true;
     delete dialog.dataset.expanded;
-    $('runner-screen-note').hidden=true;
+    resultRunId = null;
+    $('runner-rank-target').hidden = true;
     if(ownsFullscreen && document.fullscreenElement===fullscreenTarget)document.exitFullscreen().catch(()=>{});
     else if(ownsFullscreen && document.webkitFullscreenElement===fullscreenTarget)document.webkitExitFullscreen?.();
     ownsFullscreen=false;
@@ -401,6 +417,12 @@
   function fullscreenState(){
     const native = document.fullscreenElement===fullscreenTarget || document.webkitFullscreenElement===fullscreenTarget;
     const expanded = dialog.dataset.expanded === 'true';
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const note = $('runner-screen-note');
+    note.hidden = !!(native || standalone);
+    note.textContent = expanded
+      ? 'Đã mở rộng vùng chơi. Trên iPhone, có thể mở thiệp từ Màn hình chính để ẩn thanh trình duyệt.'
+      : 'Bạn có thể bật toàn màn hình trước khi bắt đầu chạy.';
     if(!native) ownsFullscreen=false;
     const label = native ? 'Thoát toàn màn hình' : expanded ? 'Thu gọn' : 'Bật toàn màn hình';
     for(const button of document.querySelectorAll('[data-runner-fullscreen]')){
@@ -413,8 +435,6 @@
   }
   async function toggleFullscreen(){
     if(engine.state==='running'||countdown>0) pauseGame();
-    const note = $('runner-screen-note');
-    note.hidden = true;
     try{
       if(document.fullscreenElement===fullscreenTarget){
         await document.exitFullscreen();
@@ -435,13 +455,13 @@
     }catch(_){
       if(dialog.open){
         dialog.dataset.expanded='true';
-        note.textContent='Đã mở rộng vùng chơi. Trên iPhone, mở thiệp từ Màn hình chính để ẩn thanh trình duyệt.';
-        note.hidden=false;
       }
     }
     fullscreenState();
   }
   function showFull(result) {
+    resultRunId = null;
+    $('runner-rank-target').hidden = true;
     $('runner-panel-title').textContent='Đã đủ người chơi!';
     $('runner-panel-copy').textContent=`Mời bạn chơi vào lúc khác, hiện số người chơi cùng lúc đã đạt giới hạn (${result.active}/${result.limit}).`;
     $('runner-instructions').hidden=true;$('runner-result').hidden=true;
@@ -459,6 +479,43 @@
       }catch(_){if(Date.now()<leaseUntil-12000)scheduleHeartbeat(5000);else pauseGame();}
     },delay);
   }
+  function targetDistance(record, opponent, goal) {
+    const target = opponent + 1;
+    return `Đạt ${target} m để ${goal} (thêm ${target - record} m so với kỷ lục).`;
+  }
+  async function rankTarget(rows, record, player) {
+    if (!Array.isArray(rows)) return 'Đã lưu điểm. Chưa tải được thứ hạng.';
+    const sameEntry = row => row.name === player.name && row.side === player.side && row.best === record;
+    const index = rows.findIndex(sameEntry);
+    const cutoff = rows.length === 10 ? rows[9].best : null;
+    if (index < 0 && cutoff !== null && record <= cutoff) {
+      return targetDistance(record, cutoff, 'vào top 10');
+    }
+    if (!record) return 'Chạy được 1 m để lập kỷ lục đầu tiên nhé!';
+    if (index < 0) return 'Bảng điểm đang cập nhật. Bạn có thể xem lại trong BXH.';
+    // The public board omits guest IDs. At the cutoff a namesake might be outside the list.
+    const duplicate = rows.some((row, i) => i !== index && sameEntry(row));
+    if (duplicate || (record === cutoff && !await window.WeddingGuest.hasUniqueBoardName(player.name, player.side))) {
+      return `Có khách trùng tên, cùng bên và cùng điểm. Đạt ${record + 1} m để vượt mốc đồng điểm.`;
+    }
+    if (index === 0) return `Bạn đang dẫn đầu với ${record} m!`;
+    return `Bạn hạng ${index + 1}. ` + targetDistance(record, rows[index - 1].best, 'vượt hạng ' + index);
+  }
+  async function showRankTarget(currentRun, result) {
+    const player = window.WeddingGuest.getProfile();
+    if (closing || engine.state !== 'over' || !player || player.anonymous) return;
+    const node = $('runner-rank-target');
+    resultRunId = currentRun;
+    node.textContent = 'Đang xem thứ hạng của bạn…';
+    node.hidden = false;
+    let message;
+    try {
+      message = await rankTarget(await result.boardRows, result.best, player);
+    } catch (_) {
+      message = 'Đã lưu điểm. Chưa tải được thứ hạng.';
+    }
+    if (resultRunId === currentRun && dialog.open && engine.state === 'over') node.textContent = message;
+  }
   async function saveRun() {
     if(!runId)return true;
     if(savePromise)return savePromise;
@@ -468,6 +525,7 @@
     savePromise=window.WeddingGuest.finish(currentRun,Math.floor(engine.distance),engine.passed).then(result=>{
       best=result.best;runId=null;saveFailed=false;leaseUntil=0;clearTimeout(heartbeatTimer);
       $('runner-best').textContent=best;
+      if (!result.anonymous) void showRankTarget(currentRun, result);
       $('runner-save-status').textContent=result.anonymous?'Chơi thử ẩn danh: không lưu kết quả, không xếp hạng và không nhận thưởng.':result.improved?'Kỷ lục mới đã lên bảng điểm!':`Đã lưu lượt chơi. Kỷ lục của bạn: ${best} m.`;
       return true;
     }).catch(error=>{
@@ -497,6 +555,8 @@
         const run=await window.WeddingGuest.begin();
         if(run.full){showFull(run);return;}
         runId=run.runId;best=run.best;leaseUntil=Date.now()+run.leaseMs;
+        resultRunId = null;
+        $('runner-rank-target').hidden = true;
         $('runner-save-status').hidden=true;engine.start();
         if(portrait||document.hidden)engine.pause();else countIn();
       } catch(error) {

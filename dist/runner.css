@@ -39,8 +39,8 @@ html.game-open,body.game-open{overflow:hidden;overscroll-behavior:none}.runner-d
 .runner-icon-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #runner-music[data-playing="false"]{opacity:.6;text-decoration:line-through}
 .runner-header-actions{align-items:center;gap:7px}.runner-brand{font-size:26px}
-.runner-media-note,.runner-screen-note{position:absolute;z-index:7;left:50%;transform:translateX(-50%);max-width:90%;margin:0;padding:9px 14px;background:#fff4da;color:#4c3344;border-radius:8px;font-size:14px;text-align:center}
-.runner-media-note{top:20%}.runner-screen-note{top:34%}
+.runner-media-note{position:absolute;z-index:7;left:50%;transform:translateX(-50%);max-width:90%;margin:0;padding:9px 14px;background:#fff4da;color:#4c3344;border-radius:8px;font-size:14px;text-align:center}
+.runner-media-note{top:20%}
 .runner-board{position:absolute;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:#172039bb;backdrop-filter:blur(5px);overflow:auto}
 .runner-board[hidden]{display:none}.runner-board-panel{background:#fff8ef;color:#3c2e42;border-radius:14px;padding:24px;max-width:650px;width:100%;max-height:100%;overflow:auto}
 .runner-board-panel header{display:flex;align-items:center;justify-content:space-between;gap:16px}.runner-board-panel h3{font:600 36px/1.1 var(--font-heading);color:#792f3c;margin:0}
@@ -70,5 +70,12 @@ html.game-open,body.game-open{overflow:hidden;overscroll-behavior:none}.runner-d
 .runner-dialog[data-expanded="true"] .runner-header .runner-brand,
 .runner-dialog[data-expanded="true"] .runner-control-hint{display:none}
 .runner-dialog[data-expanded="true"] .runner-header-actions{margin-left:auto}
-.runner-dialog[data-state="running"] .runner-screen-note{display:none}
+.runner-screen-tip{display:none}
+@media (pointer:coarse),(max-width:900px){
+  .runner-dialog[data-state="ready"] .runner-screen-tip:not([hidden]){
+    display:block;
+    margin-top:.6em;
+  }
+}
+.runner-panel .runner-rank-target{color:#6d3046;font-weight:600;margin-bottom:12px}
 .runner-rotate{padding:max(28px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}

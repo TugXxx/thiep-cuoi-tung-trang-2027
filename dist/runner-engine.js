@@ -138,7 +138,7 @@
     playerBox() {return playerBox(this.lift,this.ducking);}
     hazardBox(h) {return hazardBox(h);}
     cue() {
-      const next=this.queue.find(event=>!event.passed&&event.contactEnd>=this.time);
+      const next=this.queue.find(event=>!event.passed&&!event.broken&&event.contactEnd>=this.time);
       if(!next||this.time<next.warningAt)return null;
       const remaining=next.arrival-this.time;
       if(!next.air && remaining>1)return null;

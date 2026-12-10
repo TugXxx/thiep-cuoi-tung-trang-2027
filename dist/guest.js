@@ -195,6 +195,7 @@
       (result.absentPrizeRows||[]).forEach(row=>{const li=document.createElement('li');li.textContent=`${row.name} · ${row.best} m`;$('prize-absent-winners').append(li);});
       $('prize-absent-note').hidden=!!result.absentPrizeRows?.length;
       $('leaderboard-status').textContent=result.rows&&result.rows.length?'':'Chưa có kỷ lục nào. Bạn mở hàng nhé!';
+      return result.rows || [];
     }catch(_){$('leaderboard-status').textContent='Chưa tải được bảng điểm. Bạn bấm Cập nhật để thử lại nhé.';}
   }
   $('leaderboard-refresh').addEventListener('click',loadLeaderboard);
@@ -220,10 +221,14 @@
   }
   window.WeddingGuest=Object.freeze({
     getLeaderboard:()=>rpc('leaderboard'),
+    async hasUniqueBoardName(name, side) {
+      const list = await rpc('directory');
+      return list.rows.filter(person => person.name === name && person.side === side).length === 1;
+    },
     requireGuest,
     chooseIdentity:showEntry,
     afterGameClose:()=>{},
-    getProfile:()=>profile?{name:profile.name,best:profile.best||0,anonymous:isAnonymous()}:null,
+    getProfile:()=>profile?{name:profile.name,side:profile.side,best:profile.best||0,anonymous:isAnonymous()}:null,
     begin:async()=>{
       if(!profile)throw new Error('Bạn cần điền lời hẹn trước khi chơi.');
       await delay(Math.random()*500);
@@ -246,7 +251,7 @@
       pendingScore={id:profile.id,token:profile.token,runId,score,passed};
       try{localStorage.setItem(OUTBOX,JSON.stringify(pendingScore));}catch(_){}
       const result=await flushScore();
-      loadLeaderboard();return result||{best:profile.best||0,improved:false};
+      return {...(result || {best:profile.best || 0,improved:false}), boardRows:loadLeaderboard()};
     }
   });
   if(!profile||isAnonymous())showEntry();else applyProfile();
