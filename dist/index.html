@@ -21,7 +21,7 @@
   <script src="./guest.js?v=16" defer></script>
   <script src="./runner-engine.js?v=22" defer></script>
   <script src="./game-assets.js?v=12" defer></script>
-  <script src="./runner.js?v=22" defer></script>
+  <script src="./runner.js?v=23" defer></script>
   <noscript><style>#page-content,.opening,.wedding-music{display:none!important}</style></noscript>
 </head>
 <body>
@@ -214,7 +214,7 @@
         </div>
         <div class="game-rules"><h3>Chạy hết mình, nhận quà xinh!</h3><p>Có <strong>3 giải cho người có mặt và 1 giải cho người vắng mặt</strong> tại lễ thành hôn 19/03/2027, xét theo điểm cao nhất trong từng nhóm.</p><ul><li><strong>Phải ghi tên và gửi lời hẹn ngay lần chơi đầu tiên để tham gia giải thưởng.</strong> Lần sau chọn lại tên đã đăng ký; mỗi người chỉ nhận một giải, hệ thống chỉ giữ điểm cao nhất.</li><li>Điểm cao hơn xếp trước. Nếu bằng điểm, người đạt kỷ lục sớm hơn được ưu tiên.</li><li>Cô dâu và chú rể đối chiếu thông tin, xác nhận có mặt hoặc vắng mặt tại lễ thành hôn trước khi trao quà. Xác nhận dự tiệc 18/03 không thay thế việc có mặt ngày 19/03.</li><li>Phần thưởng và thời gian chốt điểm sẽ được thông báo sau. Chơi ẩn danh không lưu điểm, không xếp hạng và không xét thưởng.</li></ul><p class="game-seat-note">Tối đa 20 người chơi cùng lúc. Nếu đang đủ lượt, bạn quay lại chơi sau nhé.</p></div>
         <div class="leaderboard-wrap"><div class="leaderboard-heading"><h3>Bảng xếp hạng</h3><button id="leaderboard-refresh" type="button" class="text-link">Cập nhật</button></div><p id="leaderboard-note">Mỗi khách chỉ giữ một điểm cao nhất. Thứ hạng nhận quà còn phụ thuộc việc có mặt tại lễ thành hôn.</p><ol id="leaderboard" class="leaderboard" aria-label="Xếp hạng người chơi"></ol><p id="leaderboard-status" role="status">Đang tải bảng điểm…</p><div class="prize-confirmed"><h4>Top 3 có mặt đã đối chiếu</h4><ol id="prize-winners"></ol><p id="prize-winners-note">Danh sách này sẽ được cập nhật sau khi hai bạn đối chiếu sự có mặt tại lễ thành hôn.</p><h4>Giải vắng mặt đã đối chiếu</h4><ol id="prize-absent-winners"></ol><p id="prize-absent-note">Chưa có người vắng mặt được đối chiếu để xét giải.</p></div></div>
-        <div class="game-bottom-action"><button type="button" class="button button-primary game-launch" data-open-game><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h8c3 0 5 10 3 11-2 1-4-3-5-3h-4c-1 0-3 4-5 3C3 17 5 7 8 7Z"/><path d="M8 9v5m-2.5-2.5h5M15 10h.1M17 12h.1"/></svg>Vào game</button><p>Điện thoại quay ngang: vuốt lên để nhảy, xuống để cúi.<br>Máy tính: Space / ↑ để nhảy, ↓ để cúi.</p></div>
+        <div class="game-bottom-action"><p><strong>Điện thoại:</strong> Xoay ngang màn hình trước khi bấm <strong>Vào game</strong>.</p><button type="button" class="button button-primary game-launch" data-open-game><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h8c3 0 5 10 3 11-2 1-4-3-5-3h-4c-1 0-3 4-5 3C3 17 5 7 8 7Z"/><path d="M8 9v5m-2.5-2.5h5M15 10h.1M17 12h.1"/></svg>Vào game</button><p>Điện thoại: vuốt lên để nhảy, xuống để cúi.<br>Máy tính: Space / ↑ để nhảy, ↓ để cúi.</p></div>
       </section>
   </div>
   <dialog id="guest-dialog" class="guest-dialog" aria-labelledby="guest-title" aria-describedby="guest-intro">
@@ -250,7 +250,10 @@
       <p class="runner-sr" id="runner-status" role="status" aria-live="polite"></p>
     </div>
         <section id="runner-board" class="runner-board" role="dialog" aria-modal="true" aria-labelledby="runner-board-title" hidden><div class="runner-board-panel"><header><h3 id="runner-board-title">Bảng xếp hạng</h3><button type="button" id="runner-board-close" class="runner-small-button">Về đường chạy</button></header><p>Điểm cao nhất của khách đã đăng ký. Chơi ẩn danh không xếp hạng.</p><ol id="runner-board-list" aria-label="Top 10 người chơi"></ol><p id="runner-board-status" role="status">Đang tải bảng xếp hạng…</p><button type="button" id="runner-board-refresh" class="button button-primary">Cập nhật</button><p class="runner-board-prizes">3 giải có mặt và 1 giải vắng mặt tại lễ thành hôn. Phần thưởng và giờ chốt điểm sẽ được thông báo sau.</p></div></section>
-    <div class="runner-rotate" id="runner-rotate" hidden><div><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="33" y="20" width="34" height="60" rx="6" transform="rotate(90 50 50)"/><path d="M22 29a35 35 0 0 1 57 0m0-15v15H64M78 71a35 35 0 0 1-57 0m0 15V71h15"/></svg><h3>Xoay ngang để chạy nhé!</h3><p>Quay ngang điện thoại để có cùng sân chơi 16:9 như máy tính.<br>Ván đang chơi sẽ được tạm dừng khi bạn quay dọc.</p><button type="button" class="runner-small-button" data-runner-fullscreen aria-label="Bật toàn màn hình" aria-pressed="false">Toàn màn hình</button><button type="button" class="runner-small-button" id="runner-rotate-back">Về thiệp</button></div></div>
+    <div class="runner-rotate" id="runner-rotate" hidden><div><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="33" y="20" width="34" height="60" rx="6" transform="rotate(90 50 50)"/><path d="M22 29a35 35 0 0 1 57 0m0-15v15H64M78 71a35 35 0 0 1-57 0m0 15V71h15"/></svg><h3>Xoay ngang điện thoại</h3>
+        <p id="runner-rotate-entry">Bấm <strong>Về thiệp</strong>, xoay ngang điện thoại rồi bấm <strong>Vào game</strong> lại nhé.</p>
+        <p id="runner-rotate-resume" hidden>Ván chơi đang tạm dừng. Xoay ngang điện thoại để tiếp tục ván.</p>
+        <button type="button" class="runner-small-button" id="runner-rotate-back">Về thiệp</button><button type="button" class="runner-small-button" data-runner-fullscreen aria-label="Bật toàn màn hình" aria-pressed="false">Toàn màn hình</button></div></div>
   </dialog>
   <audio id="runner-audio" src="./audio/subway-surfers.mp3" preload="none" loop></audio>
   <aside class="wedding-music" id="wedding-music" aria-label="Nhạc của thiệp cưới" hidden>

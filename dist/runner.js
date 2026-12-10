@@ -377,6 +377,11 @@
     $('runner-rotate').hidden=!portrait||boardOpen;
     dialog.querySelector('.runner-shell').inert=portrait||boardOpen;
     if(portrait && (engine.state==='running'||countdown>0))pauseGame();
+    if(portrait) {
+      const canResume=engine.state==='paused';
+      $('runner-rotate-entry').hidden=canResume;
+      $('runner-rotate-resume').hidden=!canResume;
+    }
     primary.disabled=portrait||starting||closing;
     render();
     if(orientationChanged&&!boardOpen)(portrait?$('runner-rotate-back'):primary).focus({preventScroll:true});
