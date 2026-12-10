@@ -62,7 +62,7 @@
   });
   function applyProfile() {
     if(!profile)return;
-    $('guest-name').textContent=isAnonymous()?'Quý khách':profile.name;
+    $('guest-name').textContent=isAnonymous()?'Bạn':profile.salutation?`${profile.salutation} ${profile.name}`:profile.name;
     $('runner-player').textContent=isAnonymous()?'Khách ẩn danh · Không xếp hạng':profile.name;
     $('runner-best-wrap').hidden=isAnonymous();
     $('runner-close').textContent='Về thiệp';
@@ -155,16 +155,20 @@
     catch(error){$('guest-directory-status').textContent='Chưa tải được danh sách.';$('guest-return-error').textContent=error.message;$('guest-return-error').hidden=false;}
   }
   async function choosePerson(person) {
-    if(choosing)return;choosing=true;renderDirectory();$('guest-return-error').hidden=true;
+    if(choosing)return;
+    const selectedSalutation=$('guest-return-salutation').value;
+    if(!selectedSalutation){$('guest-return-salutation').reportValidity();$('guest-return-salutation').focus();return;}
+    choosing=true;renderDirectory();$('guest-return-error').hidden=true;
     try{
       let next=await rpc('claim',{id:person.id});
       try{const saved=JSON.parse(localStorage.getItem(STORAGE)||'null');if(saved?.id===next.id&&saved.canEdit!==false)next={...saved,name:next.name,side:next.side,relation:next.relation,best:next.best};}catch(_){}
+      next.salutation=next.salutation||selectedSalutation;
       rememberProfile(next);showInvitation();
     }catch(error){$('guest-return-error').textContent=error.message;$('guest-return-error').hidden=false;}
     finally{choosing=false;renderDirectory();}
   }
   $('guest-choose-returning').addEventListener('click',()=>{
-    $('guest-form').hidden=true;$('guest-returning-panel').hidden=false;$('guest-directory-search').value='';
+    $('guest-form').hidden=true;$('guest-returning-panel').hidden=false;$('guest-directory-search').value='';$('guest-return-salutation').value=profile?.salutation||'';
     loadDirectory();$('guest-directory-search').focus({preventScroll:true});
   });
   $('guest-directory-search').addEventListener('input',()=>{directoryLimit=100;renderDirectory();});

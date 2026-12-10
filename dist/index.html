@@ -14,11 +14,11 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css?v=12">
   <link rel="stylesheet" href="./runner.css?v=20">
-  <link rel="stylesheet" href="./guest.css?v=17">
+  <link rel="stylesheet" href="./guest.css?v=18">
   <script src="./config.js?v=12" defer></script>
   <script src="./music.js?v=12" defer></script>
   <script src="./app.js?v=13" defer></script>
-  <script src="./guest.js?v=13" defer></script>
+  <script src="./guest.js?v=14" defer></script>
   <script src="./runner-engine.js?v=22" defer></script>
   <script src="./game-assets.js?v=12" defer></script>
   <script src="./runner.js?v=22" defer></script>
@@ -82,8 +82,8 @@
         <div class="hero-copy reveal">
           <p class="eyebrow"><span class="tiny-line"></span> TRÂN TRỌNG KÍNH MỜI</p>
           <p class="guest-name" id="guest-name">Quý khách</p>
-          <h2 id="hero-title">Có bạn,<br>ngày vui <em>trọn vẹn.</em></h2>
-          <p class="hero-intro">Tùng và Trang thân mời bạn về chung vui trong <strong>tiệc cưới</strong> và cùng hai gia đình chứng kiến <strong>lễ thành hôn</strong> của chúng mình.</p>
+          <h2 id="hero-title">Ngày vui<br><em>thêm trọn vẹn.</em></h2>
+          <p class="hero-intro">Tùng và Trang trân trọng kính mời đến chung vui trong <strong>tiệc cưới</strong> và cùng hai gia đình chứng kiến <strong>lễ thành hôn</strong> của chúng mình.</p>
           <div class="hero-actions"><a class="button button-primary" href="#rsvp">Xác nhận tham dự</a><a class="text-link" href="#our-day">Xem lịch tiệc và lễ</a></div>
         </div>
         <div class="invitation-art reveal" aria-label="Thiệp mời dự lễ thành hôn">
@@ -95,12 +95,12 @@
               <p class="card-label">THIỆP MỜI DỰ LỄ THÀNH HÔN</p>
               <h3 class="couple-names"><span data-groom>Nguyễn Tùng</span><em>&</em><span data-bride>Lê Trang</span></h3>
               <div class="card-divider"><span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14C-5 5 4-3 8 3c4-6 13 2 0 11Z" fill="currentColor"/></svg><span></span></div>
-              <p class="card-ceremony">Mong có bạn bên cạnh khi chúng mình<br>trao nhẫn và nên duyên vợ chồng.</p>
+              <p class="card-ceremony">Mong được sẻ chia ngày vui cùng<br>những người thương quý.</p>
               <p class="card-location">Tại tư gia, Thanh Hóa</p>
             </div>
           </div>
           <svg class="art-branch branch-front" aria-hidden="true"><use href="#flower-branch"/></svg>
-          <span class="handwritten art-note">Hẹn gặp bạn<br>trong ngày vui!</span>
+          <span class="handwritten art-note">Hẹn gặp<br>trong ngày vui!</span>
         </div>
       </section>
 
@@ -198,15 +198,16 @@
     <div class="guest-shell"><svg class="guest-rings" aria-hidden="true"><use href="#rings"/></svg><p class="eyebrow">NGUYỄN TÙNG &amp; LÊ TRANG</p><h2 id="guest-title">Lời mời của chúng mình</h2><p id="guest-intro">Điền lời hẹn bên dưới để xem thiệp. Bạn cũng có thể chọn tên đã đăng ký hoặc chơi ẩn danh.</p>
       <form id="guest-form">
         <label for="guest-fullname">Họ và tên <span aria-hidden="true">*</span></label><input id="guest-fullname" name="name" autocomplete="name" maxlength="70" required placeholder="Ví dụ: Nguyễn Văn An">
+        <label for="guest-salutation">Cách xưng hô trên thiệp <span aria-hidden="true">*</span></label><select id="guest-salutation" name="salutation" required><option value="">Chọn cách xưng hô</option><optgroup label="Cô bác, người lớn tuổi"><option value="Ông">Ông</option><option value="Bà">Bà</option><option value="Bác">Bác</option><option value="Cô">Cô</option><option value="Dì">Dì</option><option value="Chú">Chú</option><option value="Cậu">Cậu</option><option value="Mợ">Mợ</option><option value="Dượng">Dượng</option><option value="Thím">Thím</option></optgroup><optgroup label="Anh chị em, bạn bè"><option value="Anh">Anh</option><option value="Chị">Chị</option><option value="Em">Em</option><option value="Bạn">Bạn</option></optgroup></select><p class="guest-help">Chọn cách muốn được xưng hô trong lời mời.</p>
         <label for="guest-side">Bạn là khách của bên nào? <span aria-hidden="true">*</span></label><select id="guest-side" name="side" required><option value="">Chọn phía khách</option><option value="groom">Chú rể Nguyễn Tùng</option><option value="bride">Cô dâu Lê Trang</option></select>
-        <label for="guest-relation">Bạn quen cô dâu/chú rể như thế nào? <span aria-hidden="true">*</span></label><input id="guest-relation" name="relation" maxlength="100" required aria-describedby="guest-relation-example" placeholder="Ví dụ: bạn học B1, niên khóa 2015–2018"><p class="guest-help" id="guest-relation-example">Ví dụ: cô ruột, dì, chú, bác; bạn học B1; bạn đại học; đồng nghiệp công ty… Ghi thêm lớp, khóa hoặc nơi quen để chúng mình nhận ra bạn khi trùng tên.</p>
+        <label for="guest-relation">Bạn quen cô dâu/chú rể như thế nào? <span aria-hidden="true">*</span></label><input id="guest-relation" name="relation" maxlength="100" required aria-describedby="guest-relation-example" placeholder="Ví dụ: bạn học B1, niên khóa 2015–2018"><p class="guest-help" id="guest-relation-example">Thông tin này giúp phân biệt khách trùng tên, không dùng làm cách xưng hô trên thiệp. Ví dụ: cô ruột; bạn học B1, niên khóa 2015–2018; bạn đại học; đồng nghiệp công ty.</p>
         <label for="guest-attendance">Bạn có tham dự tiệc ngày 18/03/2027 không? <span aria-hidden="true">*</span></label><select id="guest-attendance" name="attendance" required><option value="">Chọn câu trả lời</option><option value="yes">Có, mình sẽ tham dự</option><option value="no">Sorry, mình bận mất rồi</option></select>
         <label for="guest-count">Tổng số người tham dự, tính cả bạn <span aria-hidden="true">*</span></label><input id="guest-count" name="count" type="number" min="0" max="100" step="1" inputmode="numeric" required placeholder="Không tham dự thì ghi 0">
         <label for="guest-wish">Lời chúc phúc <span class="guest-optional">(không bắt buộc)</span></label><textarea id="guest-wish" name="wish" rows="2" maxlength="1000" placeholder="Gửi chút yêu thương tới hai đứa…"></textarea>
         <p class="guest-privacy">Danh sách chọn lại tên có họ tên, phía khách và thông tin quen biết để phân biệt người trùng tên. Thông tin dự tiệc và lời chúc được gửi cho hai bạn.</p>
         <p id="guest-error" class="guest-error" role="alert" hidden></p><p class="guest-entry-prompt">Chọn 1 trong 3 cách dưới đây để mở thiệp:</p><div class="guest-entry-actions" id="guest-entry-actions"><button id="guest-submit" type="submit" class="button button-primary"><span class="guest-option-title">Gửi lời hẹn và mở thiệp</span><span class="guest-option-note">Dành cho khách lần đầu.</span></button><button id="guest-choose-returning" type="button" class="guest-secondary"><span class="guest-option-title">Chọn tên để ghi điểm</span><span class="guest-option-note">Đã gửi lời hẹn, muốn chơi game nhận quà.</span></button><button id="guest-choose-anonymous" type="button" class="guest-secondary"><span class="guest-option-title">Chơi thử, không lưu điểm</span><span class="guest-option-note">Không lên bảng xếp hạng, không nhận quà.</span></button></div><aside class="guest-game-banner" aria-label="Mini game có thưởng"><span class="guest-game-banner-shine" aria-hidden="true"></span><span class="guest-game-banner-kicker">MINI GAME CÓ THƯỞNG</span><p class="guest-game-banner-title">Đua điểm rinh quà <strong>NGAY!</strong></p></aside><button id="guest-edit-cancel" type="button" class="guest-edit-button" hidden>Giữ thông tin hiện tại</button>
       </form>
-      <section id="guest-returning-panel" hidden aria-labelledby="guest-returning-title"><h3 id="guest-returning-title">Chọn đúng tên của bạn nhé!</h3><label for="guest-directory-search">Tìm tên hoặc thông tin quen biết</label><input id="guest-directory-search" type="search" autocomplete="off" placeholder="Ví dụ: An, bạn B1, đồng nghiệp…"><p class="guest-help">Danh sách xếp theo họ tên A–Z. Bên cạnh mỗi tên có phía khách và cách quen biết.</p><p id="guest-directory-status" role="status">Đang tải danh sách…</p><div id="guest-directory-list" class="guest-directory-list" aria-label="Tên đã đăng ký"></div><button id="guest-directory-more" type="button" class="guest-edit-button" hidden>Xem thêm tên</button><p id="guest-return-error" class="guest-error" role="alert" hidden></p><div class="guest-return-actions"><button id="guest-directory-refresh" type="button" class="guest-edit-button">Tải lại danh sách</button><button id="guest-return-back" type="button" class="guest-edit-button">Quay lại biểu mẫu và lựa chọn</button></div></section>
+      <section id="guest-returning-panel" hidden aria-labelledby="guest-returning-title"><h3 id="guest-returning-title">Chọn đúng tên của bạn nhé!</h3><label for="guest-return-salutation">Cách xưng hô trên thiệp <span aria-hidden="true">*</span></label><select id="guest-return-salutation" required><option value="">Chọn cách xưng hô</option><optgroup label="Cô bác, người lớn tuổi"><option value="Ông">Ông</option><option value="Bà">Bà</option><option value="Bác">Bác</option><option value="Cô">Cô</option><option value="Dì">Dì</option><option value="Chú">Chú</option><option value="Cậu">Cậu</option><option value="Mợ">Mợ</option><option value="Dượng">Dượng</option><option value="Thím">Thím</option></optgroup><optgroup label="Anh chị em, bạn bè"><option value="Anh">Anh</option><option value="Chị">Chị</option><option value="Em">Em</option><option value="Bạn">Bạn</option></optgroup></select><p class="guest-help">Chọn cách xưng hô, rồi chọn tên để lưu điểm và mở thiệp.</p><label for="guest-directory-search">Tìm tên hoặc thông tin quen biết</label><input id="guest-directory-search" type="search" autocomplete="off" placeholder="Ví dụ: An, bạn B1, đồng nghiệp…"><p class="guest-help">Danh sách xếp theo họ tên A–Z. Bên cạnh mỗi tên có phía khách và cách quen biết.</p><p id="guest-directory-status" role="status">Đang tải danh sách…</p><div id="guest-directory-list" class="guest-directory-list" aria-label="Tên đã đăng ký"></div><button id="guest-directory-more" type="button" class="guest-edit-button" hidden>Xem thêm tên</button><p id="guest-return-error" class="guest-error" role="alert" hidden></p><div class="guest-return-actions"><button id="guest-directory-refresh" type="button" class="guest-edit-button">Tải lại danh sách</button><button id="guest-return-back" type="button" class="guest-edit-button">Quay lại biểu mẫu và lựa chọn</button></div></section>
       <section class="guest-rules" aria-labelledby="guest-rules-title"><h3 id="guest-rules-title">Xem thiệp và vào game</h3><ol class="guest-how-to-enter"><li>Chọn một nút phía trên để gửi lời hẹn, chọn tên đã đăng ký hoặc chơi ẩn danh.</li><li>Xem thiệp, kéo xuống cuối trang, bấm <strong>Vào game</strong> rồi chọn <strong>Bắt đầu chạy</strong>.</li></ol></section>
     </div>
   </dialog>
