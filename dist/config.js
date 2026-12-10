@@ -1,6 +1,8 @@
 window.WEDDING_DATA = {
-  groomName: 'Nguyễn Tùng',
-  brideName: 'Lê Trang',
+  groomName: 'Nguyễn Xuân Tùng',
+  brideName: 'Lê Thuỳ Trang',
+  groomShortName: 'Xuân Tùng',
+  brideShortName: 'Thuý Trang',
   receptionDate: '2027-03-18',
   weddingDate: '2027-03-19',
   timeZone: 'Asia/Ho_Chi_Minh',
@@ -32,7 +34,7 @@ window.WEDDING_DATA = {
   rsvpEmbedUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeNFSKvL7TAK2LPozA0MS6DMq1esOdGjV5oXX4NGbNYQHaTGg/viewform?embedded=true',
   // Chèn đường dẫn ảnh vào src khi đã có ảnh cưới, ví dụ './images/anh-cuoi-1.jpg'.
   gallery: [
-    { src: '', label: 'Chúng mình', alt: 'Ảnh cưới Nguyễn Tùng và Lê Trang', position: '50% 50%' },
+    { src: '', label: 'Chúng mình', alt: 'Ảnh cưới Nguyễn Xuân Tùng và Lê Thuỳ Trang', position: '50% 50%' },
     { src: '', label: 'Ngày chung đôi', alt: 'Khoảnh khắc ngày chung đôi', position: '50% 50%' },
     { src: '', label: 'Mãi về sau', alt: 'Ảnh kỷ niệm của hai vợ chồng', position: '50% 50%' }
   ]

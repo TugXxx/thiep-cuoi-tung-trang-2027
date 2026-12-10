@@ -5,11 +5,15 @@
   const groom = String(data.groomName || 'Chú rể');
   const bride = String(data.brideName || 'Cô dâu');
   const invitationDate = data.receptionDate || data.weddingDate || '2027-03-18';
+  const groomShort = String(data.groomShortName || groom);
+  const brideShort = String(data.brideShortName || bride);
+  document.querySelectorAll('[data-groom-short]').forEach(el => { el.textContent = groomShort; });
+  document.querySelectorAll('[data-bride-short]').forEach(el => { el.textContent = brideShort; });
   document.querySelectorAll('[data-groom]').forEach(el => { el.textContent = groom; });
   document.querySelectorAll('[data-bride]').forEach(el => { el.textContent = bride; });
   const named = groom !== 'Chú rể' && bride !== 'Cô dâu';
   if (named) {
-    document.title = `${groom} & ${bride} | Thiệp mời cưới`;
+    document.title = `${groomShort} và ${brideShort} | Thiệp mời cưới`;
     document.querySelector('meta[property="og:title"]').content = document.title;
   }
   const guest = new URLSearchParams(location.search).get('to');
