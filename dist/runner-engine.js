@@ -12,7 +12,7 @@
     recovery:.32, windup:.55, seed:0x20270319,
     beerIntervalMin:500,beerIntervalMax:1000,
     fireworkIntervalMin:1500,fireworkIntervalMax:2000,
-    fireworkDuration:5,landingGrace:.55
+    fireworkDuration:5, fireworkAscent:.45, fireworkDescent:.75, landingGrace:.55
   });
   const TYPES = ['rock','broom','bush','slipper'];
   const overlap = (a,b) => a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
@@ -90,7 +90,7 @@
       this.jumpAt=-Infinity;this.duckUntil=0;this.cause='';
       this.jumpDuration=RULES.jumpDuration;this.jumpPace=1;
       this.hazards=[];this.queue=[];this.warning=null;this.previousPlan=null;
-      this.pickups=[];this.rockCharges=0;this.fireworkUntil=0;this.landingGraceUntil=0;this.nextFireworkDistance=this.fireworkInterval();this.fireworks=[];
+      this.pickups=[];this.rockCharges=0;this.fireworkUntil=0;this.fireworkStartLift=0;this.landingGraceUntil=0;this.nextFireworkDistance=this.fireworkInterval();this.fireworks=[];
       this.helmetLoss=null;
       this.rng=this.seed;this.lastArrival=4;
       this.nextBeerDistance=this.beerInterval();
@@ -128,8 +128,23 @@
       this.fireworks.push({arrival,spawnAt:this.time,x:RULES.width+34,taken:false});
       this.nextFireworkDistance+=this.fireworkInterval();
     }
-    get ridingFirework() {return this.time<this.fireworkUntil;}
-    get fireworkLift() {return this.ridingFirework?215+Math.sin(this.time*9)*8:0;}
+    get ridingFirework() {return this.time + 1e-9 < this.fireworkUntil;}
+    get fireworkProgress() {
+      if (!this.ridingFirework) return 0;
+      const remaining = this.fireworkUntil - this.time;
+      const fraction = Math.max(0, Math.min(1,
+        (RULES.fireworkDuration - remaining) / RULES.fireworkAscent,
+        remaining / RULES.fireworkDescent));
+      return fraction * fraction * (3 - 2 * fraction);
+    }
+    get fireworkLift() {
+      if (!this.ridingFirework) return 0;
+      const progress = this.fireworkProgress;
+      const ascending = this.fireworkUntil - this.time > RULES.fireworkDescent;
+      const startHeight = ascending ? this.fireworkStartLift : 0;
+      const altitude = 215 + Math.sin(this.time * 5) * 5;
+      return startHeight + (altitude - startHeight) * progress;
+    }
     scheduleBeer() {
       if(this.distance < this.nextBeerDistance) return;
       const entryOffset = RULES.width + 26 - RULES.heroX;
@@ -138,18 +153,19 @@
       this.nextBeerDistance += this.beerInterval();
     }
     jump() {
-      if(this.state!=='running'||this.lift>0||this.time-this.jumpAt<this.jumpDuration-1e-8)return false;
+      if(this.state!=='running'||this.ridingFirework||this.lift>0||this.time-this.jumpAt<this.jumpDuration-1e-8)return false;
       const pace=paceAt(this.time);this.jumpPace=pace;this.jumpDuration=RULES.jumpDuration/pace;
       this.duckUntil=this.time;this.duckTime=0;this.jumpAt=this.time;this.velocity=RULES.jumpVelocity*pace;return true;
     }
     duck() {
-      if(this.state!=='running'||this.lift>0||this.duckTime>0)return false;
+      if(this.state!=='running'||this.ridingFirework||this.lift>0||this.duckTime>0)return false;
       this.duckUntil=this.time+duckDurationAt(this.time);this.duckTime=this.duckUntil-this.time;return true;
     }
-    playerBox() {return playerBox(this.lift,this.ducking);}
+    playerBox() {return playerBox(this.lift + this.fireworkLift,this.ducking);}
     hazardBox(h) {return hazardBox(h);}
     cue() {
-      const next=this.queue.find(event=>!event.passed&&!event.broken&&event.contactEnd>=this.time);
+      const protectedUntil = this.ridingFirework ? this.fireworkUntil + RULES.landingGrace : this.landingGraceUntil;
+      const next=this.queue.find(event=>!event.passed&&!event.broken&&event.contactEnd>=Math.max(this.time, protectedUntil));
       if(!next||this.time<next.warningAt)return null;
       const remaining=next.arrival-this.time;
       if(!next.air && remaining>1)return null;
@@ -186,9 +202,12 @@
         if(item.taken||this.time<item.spawnAt)continue;
         item.x=positionAt({air:false,arrival:item.arrival,flightSpeed:0},this.time);
         if(overlap(this.playerBox(),{x:item.x-19,y:-62,w:38,h:56})){
-          item.taken=true;const wasRiding=this.ridingFirework;
-          this.fireworkUntil=this.time+RULES.fireworkDuration;
-          if(wasRiding)this.landingGraceUntil=Math.max(this.landingGraceUntil,this.fireworkUntil+RULES.landingGrace);
+          item.taken = true;
+          this.fireworkStartLift = this.lift;
+          this.jumpAt = -Infinity;
+          this.duckUntil = this.time;
+          this.lift = this.velocity = this.duckTime = 0;
+          this.fireworkUntil = this.time + RULES.fireworkDuration;
         }else if(item.x<-60)item.taken=true;
       }
       this.fireworks=this.fireworks.filter(item=>!item.taken||this.time<item.arrival+.1);

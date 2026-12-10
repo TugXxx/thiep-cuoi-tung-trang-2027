@@ -76,6 +76,32 @@
     c.beginPath();c.moveTo(-20,-17);c.lineTo(0,-48);c.lineTo(20,-17);c.closePath();c.fillStyle='#ff5454';c.fill();c.stroke();
     c.restore();
   }
+  function fireworkRide(c,x,foot,progress,angle,time){
+    c.save();
+    c.translate(x, foot);
+    c.rotate(angle);
+    c.globalAlpha = progress;
+    // Saddle at the top of the rocket, between Tùn's feet.
+    c.translate(0, 1);
+    const flicker = reducedMotion ? .75 : .75 + .25 * Math.sin(time * 25);
+    c.beginPath();
+    c.moveTo(-43, 2); c.quadraticCurveTo(-66, -1, -91 - flicker * 14, 9);
+    c.quadraticCurveTo(-69, 23, -43, 17); c.fillStyle='#ed7626'; c.fill();
+    c.beginPath();
+    c.moveTo(-43, 5); c.quadraticCurveTo(-67, 4, -82, 10);
+    c.quadraticCurveTo(-63, 16, -43, 13); c.fillStyle='#ffda75'; c.fill();
+    c.lineWidth=3; c.strokeStyle='#382c38';
+    c.beginPath(); c.roundRect(-51,-7,99,32,15); c.fillStyle='#f7c945'; c.fill();
+    c.save(); c.clip(); c.fillStyle='#e94443';
+    for (const stripe of [-41,-16,9,34]) {
+      c.beginPath(); c.moveTo(stripe,-9); c.lineTo(stripe+10,-9);
+      c.lineTo(stripe-3,27); c.lineTo(stripe-13,27); c.fill();
+    }
+    c.restore(); c.stroke();
+    c.beginPath(); c.moveTo(39,-10); c.quadraticCurveTo(60,-9,71,9);
+    c.quadraticCurveTo(58,25,39,27); c.closePath(); c.fillStyle='#ff5454'; c.fill(); c.stroke();
+    c.restore();
+  }
   function slipper(c,x,y,angle=0,color=0){sprite(c,'slipper_'+slipperColors[color%5],x,y,66,32,angle);}
   function head(c, who, x, y, h, rotation = 0) {
     const image = who === 'bride' ? bride : groom;
@@ -111,8 +137,8 @@
     }
     c.restore();
   }
-  function character(c,who,x,foot,phase,duck=false,lift=0,throwing=false,caught=false,wearingHelmet=true) {
-    c.save();c.translate(x,foot-lift);
+  function character(c,who,x,foot,phase,duck=false,lift=0,throwing=false,caught=false,wearingHelmet=true,ride=0,tilt=0) {
+    c.save();c.translate(x,foot-lift);c.rotate(tilt);
     const isBride=who==='bride',wave=Math.sin(phase)*(caught?0:8),skin='#e0ad94';
     if(!isBride){
       if(duck){
@@ -120,11 +146,15 @@
         line(c,[[-22,-9],[-25,-3],[-12,-3]],'#825332',9);line(c,[[13,-8],[23,-3],[31,-3]],'#825332',9);
         dressedHead(c,'groom',24,-11,37,-.58,wearingHelmet);
       }else{
-        line(c,[[-13,-15],[-15+wave,-3]],'#976139',12);line(c,[[12,-15],[14-wave,-3]],'#976139',12);
+        const stride = wave * (1 - ride);
+        line(c,[[-13,-15],[-15+stride+42*ride,-3-5*ride]],'#976139',12);
+        line(c,[[12,-15],[14-stride+23*ride,-3+11*ride]],'#976139',12);
         ellipse(c,0,-38,30,33,'#b77f4b');ellipse(c,5,-36,20,26,'#e0b77c');
         for(let i=0;i<18;i++){const a=i*2.4,rx=Math.cos(a)*(13+i%4*3),ry=-37+Math.sin(a)*24;line(c,[[rx,ry],[rx+2,ry+2]],i%2?'#d7a874':'#aa7343',1);}
-        line(c,[[-24,-49],[-31,-34+wave*.4]],'#b77f4b',13);line(c,[[24,-48],[31,-34-wave*.4]],'#b77f4b',13);
-        ellipse(c,-31,-33+wave*.4,6,6,'#8a5837');ellipse(c,31,-33-wave*.4,6,6,'#8a5837');
+        const leftHand = [-31+42*ride,-33+stride*.4+11*ride];
+        const rightHand = [31+11*ride,-33-stride*.4+9*ride];
+        line(c,[[-24,-49],leftHand],'#b77f4b',13);line(c,[[24,-48],rightHand],'#b77f4b',13);
+        ellipse(c,...leftHand,6,6,'#8a5837');ellipse(c,...rightHand,6,6,'#8a5837');
         dressedHead(c,'groom',0,-61,65,Math.sin(phase)*.025,wearingHelmet);
       }
     }else{
@@ -240,11 +270,15 @@
     ellipse(ctx,engine.heroX,ground+5,27,5,'#43374730');
     ellipse(ctx,brideX,ground+5,27,5,'#43374730');
     character(ctx,'bride',brideX,ground,phase+.8,false,engine.brideLift,engine.warning?.type,engine.state==='over');
-    if(engine.ridingFirework)firework(ctx,engine.heroX,ground-engine.fireworkLift+42,.92);
+    const ride = engine.fireworkProgress;
+    const groomLift = engine.lift + engine.fireworkLift;
+    const descending = engine.ridingFirework && engine.fireworkUntil - engine.time <= rules.fireworkDescent;
+    const pitch = ride * (-.16 + (descending ? .26 * (1 - ride) : 0));
+    if (ride > 0) fireworkRide(ctx, engine.heroX, ground - groomLift, ride, pitch, engine.time);
     if(engine.state==='caught'||engine.state==='over') {
       ctx.save();ctx.translate(engine.heroX,ground-engine.lift*(1-catchRatio));ctx.rotate(catchRatio*.85);
       character(ctx,'groom',0,0,phase,false,0,false,true,!engine.helmetLoss);ctx.restore();
-    } else character(ctx,'groom',engine.heroX,ground,phase,engine.ducking,engine.lift+engine.fireworkLift,false,false,!engine.helmetLoss);
+    } else character(ctx,'groom',engine.heroX,ground,phase,engine.ducking,groomLift,false,false,!engine.helmetLoss,ride,pitch);
     if(engine.helmetLoss && helmet.naturalWidth){
       const {time, lift} = engine.helmetLoss;
       const age = engine.time - time + engine.caughtTime;
@@ -259,9 +293,9 @@
         ctx.restore();
       }
     }
-    for(const [name,x,color] of [['Chan',brideX,'#f6b6cf'],['Tùn',engine.heroX,'#f4d391']]){
-      ctx.fillStyle='#172039dd';ctx.beginPath();ctx.roundRect(x-24,ground+10,48,21,8);ctx.fill();
-      ctx.font='600 14px "Be Vietnam Pro",sans-serif';ctx.textAlign='center';ctx.fillStyle=color;ctx.fillText(name,x,ground+25);
+    for(const [name,x,y,color] of [['Chan',brideX,ground+10,'#f6b6cf'],['Tùn',engine.heroX,ground+10-engine.fireworkLift+25*ride,'#f4d391']]){
+      ctx.fillStyle='#172039dd';ctx.beginPath();ctx.roundRect(x-24,y,48,21,8);ctx.fill();
+      ctx.font='600 14px "Be Vietnam Pro",sans-serif';ctx.textAlign='center';ctx.fillStyle=color;ctx.fillText(name,x,y+15);
     }
     for (const h of engine.hazards) {
       if(h.broken){crushed(ctx,h,ground,engine.time);continue;}
@@ -289,7 +323,7 @@
     setText('runner-best',best);
     setText('runner-passed',`${engine.passed} chướng ngại đã vượt`);
     setText('runner-speed',`Tốc độ ${Math.round(engine.speed)} / 1000`);
-    setText('runner-beer-status',[engine.rockCharges ? `Bia ×${engine.rockCharges}` : '',engine.ridingFirework ? 'Pháo hoa · miễn nhiễm' : ''].filter(Boolean).join(' · '));
+    setText('runner-beer-status',[engine.rockCharges ? `Bia ×${engine.rockCharges}` : '',engine.ridingFirework ? (descending ? 'Đang hạ cánh' : 'Pháo hoa · ' + Math.ceil(engine.fireworkUntil - engine.time) + ' giây') : ''].filter(Boolean).join(' · '));
     const warningText = obstacleHint(engine.cue(), engine.rockCharges);
     $('runner-warning').hidden = !warningText || engine.state!=='running';
     setText('runner-warning',warningText);
