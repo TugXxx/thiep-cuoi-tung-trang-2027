@@ -6,7 +6,7 @@
 .invitation-art{height:600px;position:relative;display:flex;justify-content:center;align-items:center;isolation:isolate}.art-orbit{position:absolute;border:1px solid #dfc4ba77;width:500px;height:500px;border-radius:50%;z-index:-2}.orbit-two{width:450px;height:550px;transform:rotate(-25deg);border-color:#ecdcd0}.paper-card{width:330px;min-height:480px;padding:18px;border:1px solid #dbbfae;background:#fffefb;border-radius:165px 165px 2px 2px;box-shadow:0 24px 70px #7b4c3612,6px 8px 0 #f4e9e0;transform:rotate(4deg);position:relative;z-index:1}.paper-card-inner{min-height:440px;border:1px solid #d7baa888;border-radius:150px 150px 1px 1px;padding:50px 10px 25px;text-align:center}.card-rings{width:55px;height:43px;color:var(--gold);margin:0 auto 12px}.card-label{font-size:9px;letter-spacing:.28em;color:var(--muted);margin:0 0 19px}.couple-names{display:flex;flex-direction:column;font:500 42px/1.15 var(--serif);margin:0;color:var(--wine)}.couple-names>span{overflow-wrap:anywhere}.couple-names em{font-size:30px;font-weight:400;margin:2px}.card-divider{display:flex;justify-content:center;align-items:center;gap:11px;margin:22px auto 17px;color:var(--gold)}.card-divider span{width:40px;height:1px;background:var(--line)}.card-divider svg{width:10px;height:10px}.card-weekday{font-size:9px;letter-spacing:.25em;margin:0 0 10px;color:var(--muted)}.card-date{display:flex;justify-content:center;font:500 25px/1 var(--serif);color:var(--wine);gap:0}.card-date span{padding-inline:14px;border-right:1px solid var(--line)}.card-date span:last-child{border:0}.card-location{font:18px/1.4 var(--serif);color:var(--muted);margin:15px 0 0}.art-branch{position:absolute;width:245px;height:382px;color:var(--wine);z-index:2;pointer-events:none}.branch-back{left:-38px;bottom:48px;transform:rotate(-20deg);z-index:0;color:#718067}.branch-front{right:-43px;top:20px;transform:rotate(19deg);color:#9c4958}.date-stamp{position:absolute;bottom:42px;left:14px;width:89px;height:89px;border-radius:50%;border:1px solid #ad875887;outline:1px solid #ad875855;outline-offset:5px;display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(-13deg);font-size:10px;font-weight:500;letter-spacing:.12em;line-height:1.8;color:var(--gold);background:var(--paper);z-index:3}.art-note{position:absolute;bottom:8px;right:-5px;color:var(--wine);transform:rotate(-7deg);z-index:3}
 .love-note{border-block:1px solid var(--line);text-align:center;padding:62px 20px 66px;position:relative;background:#f8f1ec55}.love-note>svg{height:34px;width:48px;color:var(--gold)}.love-note p{font:500 clamp(27px,3.2vw,39px)/1.35 var(--serif);margin:17px 0}.love-note em{font-weight:400;color:var(--wine)}.love-note>span{color:var(--muted);font-size:12px}
 .days-section{padding-block:110px 92px}.section-heading{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:42px;gap:30px}.section-heading .eyebrow{margin-bottom:14px}.section-heading h2,.rsvp-intro h2{font:500 clamp(36px,4.1vw,52px)/1.12 var(--serif);margin:0;letter-spacing:-.02em}.section-heading h2 em,.rsvp-intro h2 em{font-weight:400;color:var(--wine)}.section-heading>p{font-size:13px;line-height:1.9;color:var(--muted);margin:0}.event-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.event-card{border:1px solid var(--line);padding:28px 26px 24px;background:#fffefa;position:relative}.event-top{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:600;letter-spacing:.15em;color:var(--wine)}.event-top svg{width:33px;height:26px;color:var(--gold)}.event-day{font:500 90px/.95 var(--serif);margin:34px 0 28px;color:var(--wine)}.event-day>span{display:block;font:400 24px/1.3 var(--serif);color:var(--muted);margin-top:8px}.event-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:20px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}.event-foot time{font-weight:500;letter-spacing:.06em;white-space:nowrap}.event-foot>span{text-align:right}.event-wedding{background:var(--wine);border-color:var(--wine);color:white}.event-wedding .event-top,.event-wedding .event-day{color:#fffaf2}.event-wedding .event-top svg{color:#d1b590}.event-wedding .event-day>span{color:#ead2d0}.event-wedding .event-foot{border-color:#d7aca644;color:#f5e9e3}.countdown-row{display:flex;align-items:center;justify-content:space-between;margin-top:30px;font-size:13px;color:var(--muted);gap:20px}.countdown-row p{margin:0}.countdown-row strong{font-weight:600;color:var(--wine)}.calendar-link{display:flex;align-items:center;gap:9px;white-space:nowrap}.calendar-link svg{width:19px;height:19px;color:var(--wine)}
-.venue-section{background:var(--wine);color:#fff9f2;position:relative;overflow:hidden}.venue-inner{padding-block:86px;display:grid;grid-template-columns:1fr .85fr;gap:110px;align-items:center}.venue-copy .eyebrow{color:#e4bcb6}.venue-copy h2{font:500 clamp(42px,5vw,64px)/1.08 var(--serif);margin:0 0 24px;letter-spacing:-.02em}.venue-copy h2 em{font-weight:400;color:#e7b8ac}.venue-copy>p:last-child{font-size:13px;line-height:2;color:#edd8d3;max-width:430px}.venue-detail{border:1px solid #edc7bb50;padding:35px 30px;text-align:center;position:relative;z-index:1;background:#792f3cbb}.venue-icon svg{width:67px;height:67px;color:#e0bc94;margin-bottom:15px}.venue-label{font-size:10px;letter-spacing:.15em;line-height:1.8;color:#e3c2b6;margin:0}.venue-detail h3{font:500 37px/1.1 var(--serif);margin:13px 0 18px}.venue-detail>p:not(.venue-label){font-size:12px;line-height:1.9;color:#efd9d2;max-width:300px;margin-inline:auto}.venue-flower{position:absolute;right:-45px;bottom:-65px;width:245px;height:390px;color:#f5d8c933;transform:rotate(-10deg)}
+.venue-section{background:var(--wine);color:#fff9f2;position:relative;overflow:hidden}.venue-inner{padding-block:86px;display:grid;grid-template-columns:1fr .85fr;gap:110px;align-items:center}.venue-copy .eyebrow{color:#e4bcb6}.venue-copy h2{font:500 clamp(42px,5vw,64px)/1.08 var(--serif);margin:0 0 24px;letter-spacing:-.02em}.venue-copy h2 em{font-weight:400;color:#e7b8ac}.venue-copy>p:last-child{font-size:13px;line-height:2;color:#edd8d3;max-width:430px}.venue-detail{padding:35px 30px;text-align:center;position:relative;z-index:1}.venue-icon svg{width:67px;height:67px;color:#e0bc94;margin-bottom:15px}.venue-label{font-size:10px;letter-spacing:.15em;line-height:1.8;color:#e3c2b6;margin:0}.venue-detail h3{font:500 37px/1.1 var(--serif);margin:13px 0 18px}.venue-detail>p:not(.venue-label){font-size:12px;line-height:1.9;color:#efd9d2;max-width:300px;margin-inline:auto}.venue-flower{position:absolute;right:-45px;bottom:-65px;width:245px;height:390px;color:#f5d8c933;transform:rotate(-10deg)}
 .gallery-section{padding-block:90px}.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.gallery-grid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:140px 140px 2px 2px}.gallery-grid img:nth-child(2){margin-top:36px;border-radius:2px}
 .rsvp-section{padding-block:110px;display:grid;grid-template-columns:.72fr 1.12fr;gap:85px;align-items:start}.rsvp-intro{position:sticky;top:50px;padding-top:40px}.rsvp-intro .eyebrow{margin-bottom:20px}.rsvp-intro h2{font-size:54px;margin-bottom:24px}.rsvp-intro>p:not(.eyebrow){font-size:13px;line-height:2;color:var(--muted);max-width:340px}.rsvp-note{display:flex;gap:14px;align-items:center;padding-block:22px;margin-top:18px;border-block:1px solid var(--line)}.rsvp-note>p{font-size:12px;line-height:2;color:var(--muted);margin:0}.note-heart{font:400 40px/1 var(--serif);color:var(--wine)}.external-form{display:inline-block;margin-top:23px;color:var(--wine);font-size:12px}.rsvp-form-wrap{position:relative;min-width:0;border:1px solid var(--line);background:white;padding:16px 8px;box-shadow:0 12px 40px #57352506}.rsvp-form-wrap iframe{border:0;width:100%;height:1020px;display:block;background:white;position:relative;z-index:1}.form-corner{position:absolute;width:32px;height:32px;border-color:var(--gold);border-style:solid;z-index:2;pointer-events:none}.corner-a{left:-5px;top:-5px;border-width:1px 0 0 1px}.corner-b{right:-5px;bottom:-5px;border-width:0 1px 1px 0}.form-loading{position:absolute;top:60px;left:0;text-align:center;width:100%;font-size:13px;color:var(--muted)}
 .footer{text-align:center;background:#f5ebe6;padding:56px 20px 40px;border-top:1px solid var(--line)}.footer>svg{height:35px;width:50px;color:var(--gold)}.footer-names{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;font:500 35px/1.3 var(--serif);margin:18px 0 12px;color:var(--wine)}.footer-names em{font-weight:400;color:var(--gold)}.footer>p:not(.footer-names){font-size:12px;color:var(--muted);margin:0 0 23px}.footer>span{font-size:9px;letter-spacing:.2em;color:var(--muted)}
@@ -47,22 +47,33 @@ html{overflow-x:clip}.couple-names{font-size:30px;line-height:1.2}.couple-names>
 
 .venue-inner{grid-template-columns:1fr 1.18fr;gap:70px}
 .venue-detail{padding-inline:24px}
-.venue-directions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:27px}
+.venue-directions {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 27px;
+}
+
+.venue-directions::before {
+  position: absolute;
+  inset: 10px auto 8px 50%;
+  border-inline-start: 1px solid #edc7bb66;
+  content: "";
+  pointer-events: none;
+}
 .venue-home {
   display: flex;
   flex-direction: column;
   align-items: center;
   min-width: 0;
-  padding: 19px 12px 17px;
-  border: 1px solid #edc7bb50;
-  background: #ffffff07;
+  padding: 2px 14px 0;
 }
-.venue-home h4{font:500 29px/1.2 var(--serif);margin:0;color:#fff9f2}
+.venue-home h4{font:500 25px/1.2 var(--serif);margin:0;color:#fff9f2}
 
 .venue-parents {
   display: grid;
-  gap: 2px;
-  margin: 10px 0 17px;
+  gap: 5px;
+  margin: 12px 0 14px;
   color: #fff0e9;
   font-size: 14px;
   line-height: 1.55;
@@ -71,6 +82,15 @@ html{overflow-x:clip}.couple-names{font-size:30px;line-height:1.2}.couple-names>
 
 .venue-parents p {
   margin: 0;
+  text-wrap: balance;
+}
+
+.venue-parents span {
+  color: #efd9d2;
+}
+
+.venue-parents strong {
+  font-weight: 600;
 }
 
 .venue-home .button {
@@ -78,9 +98,14 @@ html{overflow-x:clip}.couple-names{font-size:30px;line-height:1.2}.couple-names>
   max-width: 190px;
   min-height: 44px;
   margin-top: auto;
-  padding: 8px 10px;
+  padding: 5px;
+  border: 0;
+  background: transparent;
+  color: #fff0e9;
   font-size: 13px;
   line-height: 1.5;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .venue-coordinate-details {
@@ -111,7 +136,7 @@ html{overflow-x:clip}.couple-names{font-size:30px;line-height:1.2}.couple-names>
   overflow-wrap: anywhere;
 }
 
-@media(max-width:1100px){.venue-inner{gap:35px;grid-template-columns:.8fr 1.2fr}.venue-detail{padding-inline:18px}.venue-directions{gap:12px}.venue-home{padding-inline:10px}.venue-home h4{font-size:26px}}
+@media(max-width:1100px){.venue-inner{gap:35px;grid-template-columns:.8fr 1.2fr}.venue-detail{padding-inline:18px}.venue-home{padding-inline:10px}}
 @media(max-width:800px){.venue-inner{grid-template-columns:1fr;gap:32px}.venue-detail{max-width:600px}.venue-detail>p#venue-address{max-width:390px}}
 @media (max-width: 500px) {
   .venue-detail {
@@ -119,23 +144,20 @@ html{overflow-x:clip}.couple-names{font-size:30px;line-height:1.2}.couple-names>
   }
 
   .venue-directions {
-    gap: 8px;
-    margin-top: 20px;
+    margin-top: 21px;
   }
 
   .venue-home {
-    padding: 14px 7px 11px;
-    border-radius: 6px;
+    padding-inline: 7px;
   }
 
   .venue-home h4 {
-    font-size: clamp(21px, 5.7vw, 25px);
+    font-size: clamp(20px, 5.2vw, 23px);
   }
 
   .venue-parents {
-    margin: 8px 0 12px;
-    font-size: clamp(12px, 3.4vw, 14px);
-    text-wrap: balance;
+    margin: 10px 0 12px;
+    font-size: clamp(12px, 3.45vw, 14px);
   }
 
   .venue-home .button {
