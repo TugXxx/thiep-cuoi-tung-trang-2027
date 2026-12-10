@@ -129,7 +129,7 @@
       this.nextFireworkDistance+=this.fireworkInterval();
     }
     get ridingFirework() {return this.time<this.fireworkUntil;}
-    get fireworkLift() {return this.ridingFirework?116+Math.sin(this.time*9)*7:0;}
+    get fireworkLift() {return this.ridingFirework?215+Math.sin(this.time*9)*8:0;}
     scheduleBeer() {
       if(this.distance < this.nextBeerDistance) return;
       const entryOffset = RULES.width + 26 - RULES.heroX;

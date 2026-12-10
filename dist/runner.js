@@ -227,11 +227,11 @@
     ellipse(ctx,engine.heroX,ground+5,27,5,'#43374730');
     ellipse(ctx,brideX,ground+5,27,5,'#43374730');
     character(ctx,'bride',brideX,ground,phase+.8,false,engine.brideLift,engine.warning?.type,engine.state==='over');
-    if(engine.ridingFirework)firework(ctx,engine.heroX,ground-engine.fireworkLift+50,.8);
+    if(engine.ridingFirework)firework(ctx,engine.heroX,ground-engine.fireworkLift+42,.92);
     if(engine.state==='caught'||engine.state==='over') {
       ctx.save();ctx.translate(engine.heroX,ground-engine.lift*(1-catchRatio));ctx.rotate(catchRatio*.85);
       character(ctx,'groom',0,0,phase,false,0,false,true,!engine.helmetLoss);ctx.restore();
-    } else character(ctx,'groom',engine.heroX,ground,phase,engine.ducking,engine.lift,false,false,!engine.helmetLoss);
+    } else character(ctx,'groom',engine.heroX,ground,phase,engine.ducking,engine.lift+engine.fireworkLift,false,false,!engine.helmetLoss);
     if(engine.helmetLoss && helmet.naturalWidth){
       const {time, lift} = engine.helmetLoss;
       const age = engine.time - time + engine.caughtTime;
@@ -260,7 +260,11 @@
     }
     for(const item of engine.pickups){
       if(item.taken||item.x<-30||item.x>width+30)continue;
-      ellipse(ctx,item.x,ground-31,17,25,'#ffe37a55');
+      const pulse=.65+.35*Math.sin(engine.time*7);
+      ctx.save();ctx.globalAlpha=.48*pulse;ellipse(ctx,item.x,ground-36,24,32,'#ffe37a99');ellipse(ctx,item.x,ground-36,17,24,'#fff3adbb');ctx.restore();
+      ctx.save();ctx.globalAlpha=.75*pulse;
+      for(let i=0;i<4;i++){const a=engine.time*2+i*Math.PI/2,x=item.x+Math.cos(a)*28,y=ground-36+Math.sin(a)*35;line(ctx,[[x-3,y],[x+3,y]],'#fff2a3',2);}
+      ctx.restore();
       sprite(ctx,'beer_bottle',item.x,ground-35,20,73);
     }
     for(const item of engine.fireworks){if(item.taken||item.x<-35||item.x>width+35)continue;ellipse(ctx,item.x,ground-36,28,31,'#ffe37a55');firework(ctx,item.x,ground-47,.48);}
