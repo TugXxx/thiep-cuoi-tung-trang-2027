@@ -366,3 +366,70 @@ h1,h2,h3,h4,.couple-names,.opening-names,.footer-names{font-family:var(--font-he
     flex-direction: column;
   }
 }
+
+
+/* Directions inside the illustrated invitation. */
+.invitation-art {
+  height: auto;
+  padding-block: 22px 45px;
+}
+.paper-card {
+  width: min(390px, 100%);
+}
+.paper-card .couple-names > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.card-venue {
+  margin-top: 17px;
+}
+.card-venue .card-location {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.card-venue .venue-directions {
+  margin-top: 18px;
+}
+.card-venue .venue-directions::before {
+  border-color: var(--line);
+}
+.card-venue .venue-home {
+  padding-inline: 5px;
+}
+.card-venue .venue-home h4 {
+  color: var(--wine);
+  font-size: 22px;
+}
+.card-venue .venue-parents {
+  margin-block: 7px 4px;
+  color: var(--ink);
+  font-size: 12px;
+}
+.card-venue .venue-parents span,
+.card-venue .venue-coordinate-details,
+.card-venue .venue-coordinate-list,
+.card-venue #venue-time,
+.card-venue #venue-time-note {
+  color: var(--muted);
+  font-size: 12px;
+}
+.card-venue .venue-home .button {
+  color: var(--wine);
+  font-size: 12px;
+}
+.card-venue .venue-coordinate-details {
+  margin-top: 7px;
+}
+.card-venue #venue-time,
+.card-venue #venue-time-note {
+  margin: 6px 0 0;
+}
+@media (max-width: 800px) {
+  .paper-card {
+    width: min(360px, 100%);
+    transform: none;
+  }
+}

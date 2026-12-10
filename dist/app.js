@@ -18,8 +18,6 @@
   }
   const guest = new URLSearchParams(location.search).get('to');
   if (guest && guest.trim()) $('guest-name').textContent = guest.trim().slice(0, 90);
-  if (data.venueLabel) $('venue-label').textContent = data.venueLabel;
-  if (data.province) $('venue-province').textContent = data.province;
   if (data.address) $('venue-address').textContent = data.address;
   if (data.receptionTime) {
     $('venue-time').textContent = `Đón khách: ${data.receptionTime}`;

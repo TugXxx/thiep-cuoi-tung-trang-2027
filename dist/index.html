@@ -12,12 +12,12 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=20">
+  <link rel="stylesheet" href="./styles.css?v=21">
   <link rel="stylesheet" href="./runner.css?v=20">
   <link rel="stylesheet" href="./guest.css?v=19">
   <script src="./config.js?v=14" defer></script>
   <script src="./music.js?v=12" defer></script>
-  <script src="./app.js?v=16" defer></script>
+  <script src="./app.js?v=17" defer></script>
   <script src="./guest.js?v=16" defer></script>
   <script src="./runner-engine.js?v=22" defer></script>
   <script src="./game-assets.js?v=12" defer></script>
@@ -82,7 +82,6 @@
         <div class="mobile-section-row">
           <a href="#invitation" aria-current="location">Lời mời</a>
           <a href="#our-day">Lịch cưới</a>
-          <a href="#venue">Địa điểm</a>
           <a href="#gallery-section" id="mobile-gallery-link">Ảnh cưới</a>
         </div>
         <div class="mobile-section-row">
@@ -112,7 +111,42 @@
               <h3 class="couple-names"><span data-groom>Nguyễn Xuân Tùng</span><em>&</em><span data-bride>Lê Thuỳ Trang</span></h3>
               <div class="card-divider"><span></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14C-5 5 4-3 8 3c4-6 13 2 0 11Z" fill="currentColor"/></svg><span></span></div>
               <p class="card-ceremony">Mong được sẻ chia ngày vui cùng<br>những người thương quý.</p>
-              <p class="card-location">Tại tư gia, Thanh Hóa</p>
+              <section id="venue" class="card-venue" aria-label="Địa điểm tổ chức">
+                <p class="card-location" id="venue-address">Thôn Đại Lộc, xã Triệu Lộc, tỉnh Thanh Hóa</p>
+                <div class="venue-directions">
+                  <article class="venue-home" aria-labelledby="groom-house-title">
+                    <h4 id="groom-house-title">Nhà trai</h4>
+                    <div class="venue-parents">
+                      <p><span>Bố:</span> <strong>Nguyễn Xuân Giao</strong></p>
+                      <p><span>Mẹ:</span> <strong>Trương Thị Điểm</strong></p>
+                    </div>
+                    <a id="map-groom" class="button button-light" href="https://maps.app.goo.gl/Rmae4Svq9zTT6Nqt5" target="_blank" rel="noopener noreferrer">Chỉ đường nhà trai</a>
+                  </article>
+                  <article class="venue-home" aria-labelledby="bride-house-title">
+                    <h4 id="bride-house-title">Nhà gái</h4>
+                    <div class="venue-parents">
+                      <p><span>Bố:</span> <strong>Lê Trung Bảy</strong></p>
+                      <p><span>Mẹ:</span> <strong>Tống Thị Lâm</strong></p>
+                    </div>
+                    <a id="map-bride" class="button button-light" href="https://www.google.com/maps/place/T%E1%BA%A1p+H%C3%B3a+B%E1%BA%A3y+L%C3%A2m/@19.9706139,105.8380842,19z/data=!4m6!3m5!1s0x31365e3722496b1d:0x671352a49cfc2cbe!8m2!3d19.970606!4d105.8383117!16s%2Fg%2F11rc1pl5n9?entry=ttu&amp;g_ep=EgoyMDI2MTIwNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">Chỉ đường nhà gái</a>
+                  </article>
+                </div>
+                <details class="venue-coordinate-details">
+                  <summary>Xem tọa độ hai nhà</summary>
+                  <dl class="venue-coordinate-list">
+                    <div>
+                      <dt>Nhà trai</dt>
+                      <dd id="coordinates-groom">19.974423, 105.839431</dd>
+                    </div>
+                    <div>
+                      <dt>Nhà gái</dt>
+                      <dd id="coordinates-bride">19.970606, 105.8383117</dd>
+                    </div>
+                  </dl>
+                </details>
+                <p class="venue-time" id="venue-time" hidden></p>
+                <p id="venue-time-note">Giờ đón khách sẽ được cập nhật sau.</p>
+              </section>
             </div>
           </div>
           <svg class="art-branch branch-front" aria-hidden="true"><use href="#flower-branch"/></svg>
@@ -135,52 +169,6 @@
         </div>
         <p class="lunar-year-note">Các ngày âm lịch thuộc năm Đinh Mùi.</p>
         <div class="countdown-row reveal"><p id="countdown" aria-live="off">Hẹn gặp nhau ngày 18.03.2027</p><a class="text-link calendar-link" id="calendar-link" href="./wedding.ics" download><svg aria-hidden="true"><use href="#calendar-icon"/></svg>Lưu ngày mời tiệc</a></div>
-      </section>
-
-      <section class="venue-section" id="venue" aria-labelledby="venue-title">
-        <div class="venue-inner section-shell">
-          <div class="venue-copy reveal"><p class="eyebrow">CHUNG VUI CÙNG GIA ĐÌNH</p><h2 id="venue-title">Một ngày đẹp,<br>ở <em>quê nhà.</em></h2><p>Chúng mình chọn tổ chức ngày vui tại gia đình, ở Thanh Hóa. Mong được đón bạn bằng những nụ cười và một lời chào thật ấm áp.</p></div>
-          <div class="venue-detail reveal">
-            <div class="venue-icon" aria-hidden="true"><svg viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M7 29 32 9l25 20M12 27v28h40V27M26 55V37h12v18M19 22V11h8v5"/><path d="M17 34h6v8h-6zm24 0h6v8h-6zM4 56h56"/><path d="M31 28c-9-6-3-12 0-7 3-5 9 1 0 7Z"/></g></svg></div>
-            <p class="venue-label" id="venue-label">ĐỊA CHỈ HAI GIA ĐÌNH</p>
-            <h3 id="venue-province">Thanh Hóa</h3>
-            <p id="venue-address">Thôn Đại Lộc, xã Triệu Lộc, tỉnh Thanh Hóa</p>
-            <div class="venue-directions">
-              <article class="venue-home" aria-labelledby="groom-house-title">
-                <h4 id="groom-house-title">Nhà trai</h4>
-                <div class="venue-parents">
-                  <p><span>Bố:</span> <strong>Nguyễn Xuân Giao</strong></p>
-                  <p><span>Mẹ:</span> <strong>Trương Thị Điểm</strong></p>
-                </div>
-                <a id="map-groom" class="button button-light" href="https://maps.app.goo.gl/Rmae4Svq9zTT6Nqt5" target="_blank" rel="noopener noreferrer">Chỉ đường nhà trai</a>
-              </article>
-              <article class="venue-home" aria-labelledby="bride-house-title">
-                <h4 id="bride-house-title">Nhà gái</h4>
-                <div class="venue-parents">
-                  <p><span>Bố:</span> <strong>Lê Trung Bảy</strong></p>
-                  <p><span>Mẹ:</span> <strong>Tống Thị Lâm</strong></p>
-                </div>
-                <a id="map-bride" class="button button-light" href="https://www.google.com/maps/place/T%E1%BA%A1p+H%C3%B3a+B%E1%BA%A3y+L%C3%A2m/@19.9706139,105.8380842,19z/data=!4m6!3m5!1s0x31365e3722496b1d:0x671352a49cfc2cbe!8m2!3d19.970606!4d105.8383117!16s%2Fg%2F11rc1pl5n9?entry=ttu&amp;g_ep=EgoyMDI2MTIwNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">Chỉ đường nhà gái</a>
-              </article>
-            </div>
-            <details class="venue-coordinate-details">
-              <summary>Xem tọa độ hai nhà</summary>
-              <dl class="venue-coordinate-list">
-                <div>
-                  <dt>Nhà trai</dt>
-                  <dd id="coordinates-groom">19.974423, 105.839431</dd>
-                </div>
-                <div>
-                  <dt>Nhà gái</dt>
-                  <dd id="coordinates-bride">19.970606, 105.8383117</dd>
-                </div>
-              </dl>
-            </details>
-            <p class="venue-time" id="venue-time" hidden></p>
-            <p id="venue-time-note">Giờ đón khách sẽ được cập nhật sau.</p>
-          </div>
-        </div>
-        <svg class="venue-flower" aria-hidden="true"><use href="#flower-branch"/></svg>
       </section>
 
       <section class="gallery-section section-shell" id="gallery-section" aria-labelledby="gallery-title"><div class="section-heading"><div><p class="eyebrow">NHỮNG KHOẢNH KHẮC</p><h2 id="gallery-title">Cùng nhau <em>lưu giữ.</em></h2></div><p>Ảnh cưới của chúng mình<br>sẽ sớm được bật mí.</p></div><div id="gallery-grid" class="gallery-grid"></div></section>
