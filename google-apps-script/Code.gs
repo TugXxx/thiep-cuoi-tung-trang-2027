@@ -80,12 +80,13 @@ function setupWeddingGuestFields() {
 
     const form=FormApp.openById(WEDDING.form);
     const items=form.getItems();
-    let salutation=items.find(item=>item.getTitle()==='Cách xưng hô trên thiệp');
-    if(!salutation) salutation=form.addListItem().setTitle('Cách xưng hô trên thiệp');
-    salutation.asListItem().setChoiceValues(WEDDING.salutations).setRequired(false);
-    let companion=items.find(item=>item.getTitle()==='Có người đi kèm');
-    if(!companion) companion=form.addCheckboxItem().setTitle('Có người đi kèm');
-    companion.asCheckboxItem().setChoiceValues(['Có']).setRequired(false);
+    const existingSalutation=items.find(item=>item.getTitle()==='Cách xưng hô trên thiệp');
+    const salutation=existingSalutation ? existingSalutation.asListItem() : form.addListItem().setTitle('Cách xưng hô trên thiệp');
+    salutation.setChoiceValues(WEDDING.salutations).setRequired(false);
+
+    const existingCompanion=items.find(item=>item.getTitle()==='Có người đi kèm');
+    const companion=existingCompanion ? existingCompanion.asCheckboxItem() : form.addCheckboxItem().setTitle('Có người đi kèm');
+    companion.setChoiceValues(['Có']).setRequired(false);
     const legacyCount=items.find(item=>/^Tổng số người tham dự/.test(item.getTitle()));
     if(legacyCount) form.deleteItem(legacyCount);
     const description=form.getDescription();
