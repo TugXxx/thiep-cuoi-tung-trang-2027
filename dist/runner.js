@@ -171,6 +171,21 @@
   }
   function rock(c,x,y){sprite(c,'rock',x,y-38,80,76);}
   function bush(c,x,y){sprite(c,'bush',x,y-32,88,64);}
+  function crushed(c,h,floor,time){
+    const age=Math.max(0,time-h.brokenAt),fade=Math.max(0,1-age/.42);
+    c.save();c.globalAlpha=fade;
+    if(h.type==='rock'){
+      const spread=Math.min(1,age/.18)*9;
+      sprite(c,'rock',h.x-14-spread,floor-26,39,48,-.28-age*1.2);
+      sprite(c,'rock',h.x+14+spread,floor-26,39,48,.28+age*1.2);
+      line(c,[[h.x-2,floor-55],[h.x-10,floor-43],[h.x+1,floor-37],[h.x-5,floor-25]],'#fff2d7',2);
+    }else{
+      const squash=Math.min(1,age/.12);
+      c.save();c.translate(h.x,floor-9+age*20);c.scale(1+.16*squash,.22);sprite(c,'bush',0,0,94,64);c.restore();
+      for(let i=0;i<3;i++){const dx=(i-1)*20;line(c,[[h.x+dx-5,floor-7],[h.x+dx,floor-11],[h.x+dx+5,floor-7]],'#b5a78b',2);}
+    }
+    c.restore();
+  }
   function speech(c,text,x,y) {
     c.font='600 14px "Be Vietnam Pro", sans-serif';
     const w=c.measureText(text).width+24;
@@ -210,6 +225,7 @@
       ctx.font='600 14px "Be Vietnam Pro",sans-serif';ctx.textAlign='center';ctx.fillStyle=color;ctx.fillText(name,x,ground+25);
     }
     for (const h of engine.hazards) {
+      if(h.broken){crushed(ctx,h,ground,engine.time);continue;}
       const y = ground-h.altitude-(h.air?engine.lift:0);
       if(h.type==='rock') rock(ctx,h.x,ground);
       else if(h.type==='bush') bush(ctx,h.x,ground);
@@ -229,7 +245,7 @@
     setText('runner-best',best);
     setText('runner-passed',`${engine.passed} chướng ngại đã né`);
     setText('runner-speed',`Tốc độ ${Math.round(engine.speed)} / 1000`);
-    setText('runner-beer-status',engine.rockCharges ? `Phá đá ×${engine.rockCharges}` : '');
+    setText('runner-beer-status',engine.rockCharges ? `Lượt phá đá/cây ×${engine.rockCharges}` : '');
     const warning=engine.cue();
     const object=warning?.type==='broom'?'Chổi':warning?.type==='slipper'?'Dép':warning?.type==='bush'?'Bụi cây':'Đá';
     const warningText=warning?(warning.action==='duck'?(warning.urgent?`${object} phía sau! Cúi xuống!`:`Chan sắp ném ${object.toLowerCase()}!`):`${object} phía trước! ${warning.urgent?'Nhảy qua!':'Chuẩn bị nhảy!'}`):'';

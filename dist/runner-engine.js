@@ -178,6 +178,7 @@
         h.x=positionAt(h,this.time);h.age=this.time-h.spawnAt;
         if(h.x<-100||h.x>this.width+120)continue;
         this.hazards.push(h);
+        if(h.broken)continue;
         if(!h.air && h.passed) {
           const separation=h.x-this.brideX;
           if(Math.abs(separation)<67)this.brideLift=Math.max(this.brideLift,58*Math.cos(separation/67*Math.PI/2));
@@ -190,18 +191,18 @@
             this.hazards.pop();
             continue;
           }
-          if(h.type==='rock' && this.rockCharges>0){
+          if((h.type==='rock'||h.type==='bush') && this.rockCharges>0){
             this.rockCharges--;
             h.broken=true;
+            h.brokenAt=this.time;
             this.passed++;
-            this.hazards.pop();
             continue;
           }
           this.state='caught';this.cause=h.type;this.duckUntil=this.time;return;
         }
         if(!h.passed&&(h.air?h.x-h.w/2>this.heroX+27:h.x+h.w/2<this.heroX-26)){h.passed=true;this.passed++;}
       }
-      this.queue=this.queue.filter(h=>!h.broken&&(!h.passed||this.time<h.arrival+4));
+      this.queue=this.queue.filter(h=>(!h.broken||this.time<h.brokenAt+.42)&&(!h.passed||this.time<h.arrival+4));
     }
   }
   Runner.RULES=RULES;Runner.speedAt=speedAt;Runner.travelAt=travelAt;Runner.paceAt=paceAt;Runner.jumpDurationAt=jumpDurationAt;Runner.duckDurationAt=duckDurationAt;

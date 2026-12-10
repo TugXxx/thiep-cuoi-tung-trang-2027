@@ -4,7 +4,7 @@
 
 Ảnh đá, bụi cây, chổi và dép được chuẩn bị thành PNG riêng trong `dist/game/`; các vật thể được cắt alpha và vùng va chạm cấu hình nhỏ hơn hình vẽ để dễ chơi. Mũ và chai bia là hai ngoại lệ: giữ pixel ảnh gốc người dùng gửi, chỉ tách nền/đặt vào game hoặc thu phóng khi vẽ.
 
-Khuôn mặt thật tiếp tục dùng `groom-faces.png` và `bride-face-v2.png`. Thân capybara, trang phục cô dâu và tai thỏ vẽ bằng Canvas. Mũ Tùn dùng nguyên ảnh sản phẩm `tun-helmet.png`, đã tách nền theo đường bao chiếc mũ; chỉ thu phóng/vị trí để ghép lên đầu, kính hướng về bên trái/phía sau khi chạy sang phải. Chai bia `beer-bottle.png` dùng nguyên ảnh người dùng gửi, xóa nền trắng để làm vật phẩm hiếm; nhặt được thì phá đá trong 3 giây.
+Khuôn mặt thật tiếp tục dùng `groom-faces.png` và `bride-face-v2.png`. Thân capybara, trang phục cô dâu và tai thỏ vẽ bằng Canvas. Mũ Tùn dùng nguyên ảnh sản phẩm `tun-helmet.png`, đã tách nền theo đường bao chiếc mũ; chỉ thu phóng/vị trí để ghép lên đầu, kính hướng về bên trái/phía sau khi chạy sang phải. Chai bia `beer-bottle.png` dùng nguyên ảnh người dùng gửi, xóa nền trắng để làm vật phẩm hiếm; mỗi chai tích lũy một lượt phá đá hoặc dẫm bẹp bụi cây.
 
 ## Mô tả hình ảnh
 
@@ -13,7 +13,7 @@ Khuôn mặt thật tiếp tục dùng `groom-faces.png` và `bride-face-v2.png`
 | Tài nguyên | Tham chiếu người dùng | Mô tả tạo ảnh |
 | --- | --- | --- |
 | `dist/game/tun-helmet.png` | `image(20261209-165316).png` | Mũ bảo hiểm gốc, tách nền, nguyên pixel, visor hướng ra phía sau khi ghép lên đầu. |
-| `dist/game/beer-bottle.png` | `image(20261209-185856).png` | Chai bia Thabrew gốc, nền trắng được tách; vật phẩm hiếm, hiệu lực phá đá 3 giây. |
+| `dist/game/beer-bottle.png` | `image(20261209-185856).png` | Chai bia Thabrew gốc, nền trắng được tách; vật phẩm hiếm, mỗi chai cho một lượt phá đá hoặc dẫm bẹp bụi cây. |
 | `dist/game/rock-v2.png` | `image(20261209-163023).png` | Một tảng đá nâu xám có vết nứt, cỏ và đá nhỏ ở chân, góc nhìn ngang ba phần tư, dáng khối lớn dễ nhận ra. |
 | `dist/game/bush-v2.png` | `image(20261209-163331).png` | Một bụi cây thấp xanh lá, nhiều lớp lá tròn và sắc độ xanh sáng/tối, hình gọn rõ ở kích thước nhỏ. |
 | `dist/game/broom-v2.png` | `image(20261209-164011).png` | Chổi rơm Việt Nam, cán nhựa vàng dài, đầu chổi xòe nâu bên trái và cán hướng bên phải, nằm ngang để làm vật bay. |

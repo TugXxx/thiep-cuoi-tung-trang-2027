@@ -162,3 +162,16 @@ test('beer charges stack and each collision breaks exactly one rock',()=>{
   advance(e,1);
   assert.equal(e.cause,'rock');
 });
+
+
+test('a stacked beer charge smashes a bush and shows the crushed obstacle briefly',()=>{
+  const e=isolated('bush',3);e.rockCharges=1;
+  for(let i=0;i<Math.round(3.2/DT)&&e.rockCharges;i++)e.step(DT);
+  assert.equal(e.state,'running');
+  assert.equal(e.rockCharges,0);
+  assert.equal(e.passed,1);
+  assert.equal(e.queue[0].broken,true);
+  assert.ok(e.hazards.some(h=>h.type==='bush'&&h.broken));
+  advance(e,.5);
+  assert.equal(e.queue.some(h=>h.broken),false);
+});
