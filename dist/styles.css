@@ -190,8 +190,27 @@ h1,h2,h3,h4,.couple-names,.opening-names,.footer-names{font-family:var(--font-he
 .gift-role{font:600 12px/1.6 var(--font-body);letter-spacing:.17em;color:var(--muted);margin:0 0 9px}
 .gift-card h3{font:500 38px/1.15 var(--font-heading);color:var(--wine);margin:0 0 8px}
 .gift-bank{font:600 14px/1.6 var(--font-body);color:var(--wine);margin:0 0 19px}
-.gift-qr{width:min(280px,100%);margin:0 auto 22px;background:white;padding:9px;border:1px solid #e9dfd8;border-radius:4px}
-.gift-qr img{width:100%;height:auto;display:block;aspect-ratio:1;object-fit:contain}
+.gift-qr{width:min(280px,100%);margin:0 auto 22px;background:white;padding:14px;border:1px solid #e9dfd8;border-radius:4px}
+.gift-qr-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+}
+
+/* Display the 536-pixel square at (272, 505) in the original 1080-pixel image. */
+.gift-qr-frame img {
+  position: absolute;
+  top: -94.2164%;
+  left: -50.7463%;
+  width: 201.4925%;
+  max-width: none;
+  height: auto;
+  display: block;
+}
+
+.gift-card h3 {
+  text-wrap: balance;
+}
 .gift-holder{font:500 14px/1.6 var(--font-body);margin:0 0 5px;color:var(--muted);overflow-wrap:anywhere}
 .gift-account{font:600 23px/1.5 var(--font-body);font-variant-numeric:tabular-nums;color:var(--wine);letter-spacing:.04em;margin:0 0 22px;user-select:all}
 .gift-actions{display:flex;align-items:center;justify-content:center;gap:19px;flex-wrap:wrap}
