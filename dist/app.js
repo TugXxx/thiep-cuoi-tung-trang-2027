@@ -28,9 +28,6 @@
     const place = data.locations && data.locations[side];
     if (!place) continue;
     if (typeof place.mapUrl === 'string' && /^https:\/\//.test(place.mapUrl)) $('map-' + side).href = place.mapUrl;
-    if (Number.isFinite(place.latitude) && Number.isFinite(place.longitude)) {
-      $('coordinates-' + side).textContent = `${place.latitude}, ${place.longitude}`;
-    }
   }
   if (data.rsvpUrl) $('rsvp-external').href = data.rsvpUrl;
   if ($('rsvp-frame')) {
