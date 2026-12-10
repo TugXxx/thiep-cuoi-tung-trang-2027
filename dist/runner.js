@@ -59,6 +59,14 @@
     c.drawImage(item.image,...item.crop,-w/2,-h/2,w,h);c.restore();
   }
   function broom(c,x,y,angle=0,size=1){sprite(c,'broom',x,y,100*size,34*size,angle);}
+  function firework(c,x,y,scale=1){
+    c.save();c.translate(x,y);c.rotate(-.62);c.scale(scale,scale);
+    c.strokeStyle='#382c38';c.lineWidth=5;c.beginPath();c.moveTo(-4,17);c.lineTo(-4,58);c.stroke();
+    c.beginPath();c.moveTo(0,-35);c.lineTo(20,-17);c.lineTo(13,24);c.lineTo(-13,24);c.lineTo(-20,-17);c.closePath();c.fillStyle='#f7c945';c.fill();c.stroke();
+    c.save();c.clip();c.fillStyle='#e94443';c.fillRect(-14,-35,9,62);c.fillRect(5,-35,9,62);c.restore();
+    c.beginPath();c.moveTo(-20,-17);c.lineTo(0,-48);c.lineTo(20,-17);c.closePath();c.fillStyle='#ff5454';c.fill();c.stroke();
+    c.restore();
+  }
   function slipper(c,x,y,angle=0,color=0){sprite(c,'slipper_'+slipperColors[color%5],x,y,66,32,angle);}
   function head(c, who, x, y, h, rotation = 0) {
     const image = who === 'bride' ? bride : groom;
@@ -215,10 +223,11 @@
     background(ctx,width,height,ground,engine.scroll,engine.time);
     const phase = engine.time*14*window.WeddingRunnerEngine.paceAt(engine.time);
     const catchRatio = Math.min(1,engine.caughtTime/.85);
-    const brideX = engine.heroX-engine.gap+(engine.gap-42)*catchRatio;
+    const brideX = Math.max(48,engine.heroX-engine.gap+(engine.gap-42)*catchRatio);
     ellipse(ctx,engine.heroX,ground+5,27,5,'#43374730');
     ellipse(ctx,brideX,ground+5,27,5,'#43374730');
     character(ctx,'bride',brideX,ground,phase+.8,false,engine.brideLift,engine.warning?.type,engine.state==='over');
+    if(engine.ridingFirework)firework(ctx,engine.heroX,ground-engine.fireworkLift+50,.8);
     if(engine.state==='caught'||engine.state==='over') {
       ctx.save();ctx.translate(engine.heroX,ground-engine.lift*(1-catchRatio));ctx.rotate(catchRatio*.85);
       character(ctx,'groom',0,0,phase,false,0,false,true,!engine.helmetLoss);ctx.restore();
@@ -254,6 +263,7 @@
       ellipse(ctx,item.x,ground-31,17,25,'#ffe37a55');
       sprite(ctx,'beer_bottle',item.x,ground-35,20,73);
     }
+    for(const item of engine.fireworks){if(item.taken||item.x<-35||item.x>width+35)continue;ellipse(ctx,item.x,ground-36,28,31,'#ffe37a55');firework(ctx,item.x,ground-47,.48);}
     if(engine.state==='ready') {
       // Actors stay visible around the introduction on larger screens.
       speech(ctx,'Tùn! Về nhà thôi!',Math.max(65,brideX),ground-143);
@@ -262,7 +272,7 @@
     setText('runner-best',best);
     setText('runner-passed',`${engine.passed} chướng ngại đã vượt`);
     setText('runner-speed',`Tốc độ ${Math.round(engine.speed)} / 1000`);
-    setText('runner-beer-status',engine.rockCharges ? `Lượt phá đá/cây ×${engine.rockCharges}` : '');
+    setText('runner-beer-status',[engine.rockCharges ? `Bia ×${engine.rockCharges}` : '',engine.ridingFirework ? 'Pháo hoa · miễn nhiễm' : ''].filter(Boolean).join(' · '));
     const warningText = obstacleHint(engine.cue(), engine.rockCharges);
     $('runner-warning').hidden = !warningText || engine.state!=='running';
     setText('runner-warning',warningText);
