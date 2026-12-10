@@ -161,7 +161,7 @@
   function updateSectionNav() {
     sectionFrame = 0;
     if (!mobileLayout.matches) return;
-    const readingLine = sectionNav.getBoundingClientRect().bottom + 18;
+    const readingLine = 32;
     let next = sectionLinks[0].link;
     for (const {link, section} of sectionLinks) {
       if (section.getBoundingClientRect().top > readingLine) break;
