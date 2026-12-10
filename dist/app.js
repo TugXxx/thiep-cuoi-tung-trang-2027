@@ -9,8 +9,8 @@
   document.querySelectorAll('[data-bride]').forEach(el => { el.textContent = bride; });
   const named = groom !== 'Chú rể' && bride !== 'Cô dâu';
   if (named) {
-    document.title = `${groom} & ${bride} | Thiệp mời 18.03.2027`;
-    document.querySelector('meta[property="og:title"]').content = `${groom} & ${bride} | Mời tiệc 18.03.2027`;
+    document.title = `${groom} & ${bride} | Thiệp mời cưới`;
+    document.querySelector('meta[property="og:title"]').content = document.title;
   }
   const guest = new URLSearchParams(location.search).get('to');
   if (guest && guest.trim()) $('guest-name').textContent = guest.trim().slice(0, 90);
