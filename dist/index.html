@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#792f3c">
-  <meta name="description" content="Xuân Tùng và Thuý Trang thân mời bạn dự tiệc cưới và lễ thành hôn cùng hai gia đình tại Thanh Hóa.">
-  <meta property="og:title" content="Xuân Tùng và Thuý Trang | Thiệp mời cưới">
+  <meta name="description" content="Xuân Tùng và Thuỳ Trang thân mời bạn dự tiệc cưới và lễ thành hôn cùng hai gia đình tại Thanh Hóa.">
+  <meta property="og:title" content="Xuân Tùng và Thuỳ Trang | Thiệp mời cưới">
   <meta property="og:description" content="Thân mời bạn về Thanh Hóa dự tiệc cưới và lễ thành hôn cùng chúng mình.">
   <meta property="og:type" content="website">
-  <title>Xuân Tùng và Thuý Trang | Thiệp mời cưới</title>
+  <title>Xuân Tùng và Thuỳ Trang | Thiệp mời cưới</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css?v=20">
   <link rel="stylesheet" href="./runner.css?v=20">
   <link rel="stylesheet" href="./guest.css?v=19">
-  <script src="./config.js?v=13" defer></script>
+  <script src="./config.js?v=14" defer></script>
   <script src="./music.js?v=12" defer></script>
   <script src="./app.js?v=16" defer></script>
   <script src="./guest.js?v=16" defer></script>
@@ -65,7 +65,7 @@
       <svg class="opening-flower opening-flower-right" aria-hidden="true"><use href="#flower-branch"/></svg>
     </div>
     <h1 id="opening-title">Một ngày chung đôi.</h1>
-    <p class="opening-names"><span data-groom-short>Xuân Tùng</span><i>và</i><span data-bride-short>Thuý Trang</span></p>
+    <p class="opening-names"><span data-groom-short>Xuân Tùng</span><i>và</i><span data-bride-short>Thuỳ Trang</span></p>
     <button class="opening-button" type="button" id="open-invitation-text">Mở thiệp mời</button>
     <p class="opening-music-note">Mở thiệp và nghe giai điệu chúng mình chọn.</p>
     <p class="opening-date">TIỆC CƯỚI &amp; LỄ THÀNH HÔN</p>
@@ -226,11 +226,11 @@
       </section>
   </div>
   <dialog id="guest-dialog" class="guest-dialog" aria-labelledby="guest-title" aria-describedby="guest-intro">
-    <div class="guest-shell"><svg class="guest-rings" aria-hidden="true"><use href="#rings"/></svg><p class="eyebrow">XUÂN TÙNG VÀ THUÝ TRANG</p><h2 id="guest-title">Lời mời của chúng mình</h2><p id="guest-intro">Điền lời hẹn bên dưới để xem thiệp. Bạn cũng có thể chọn tên đã đăng ký hoặc chơi ẩn danh.</p>
+    <div class="guest-shell"><svg class="guest-rings" aria-hidden="true"><use href="#rings"/></svg><p class="eyebrow">XUÂN TÙNG VÀ THUỲ TRANG</p><h2 id="guest-title">Lời mời của chúng mình</h2><p id="guest-intro">Điền lời hẹn bên dưới để xem thiệp. Bạn cũng có thể chọn tên đã đăng ký hoặc chơi ẩn danh.</p>
       <form id="guest-form">
         <label for="guest-fullname">Họ và tên <span aria-hidden="true">*</span></label><input id="guest-fullname" name="name" autocomplete="name" maxlength="70" required placeholder="Ví dụ: Nguyễn Văn An">
         <label for="guest-salutation">Cách xưng hô trên thiệp <span aria-hidden="true">*</span></label><select id="guest-salutation" name="salutation" required><option value="">Chọn cách xưng hô</option><optgroup label="Cô bác, người lớn tuổi"><option value="Ông">Ông</option><option value="Bà">Bà</option><option value="Bác">Bác</option><option value="Cô">Cô</option><option value="Dì">Dì</option><option value="Chú">Chú</option><option value="Cậu">Cậu</option><option value="Mợ">Mợ</option><option value="Dượng">Dượng</option><option value="Thím">Thím</option></optgroup><optgroup label="Anh chị em, bạn bè"><option value="Anh">Anh</option><option value="Chị">Chị</option><option value="Em">Em</option><option value="Cháu">Cháu</option><option value="Bạn">Bạn</option></optgroup></select><p class="guest-help">Chọn cách muốn được xưng hô trong lời mời.</p>
-        <label for="guest-side">Bạn là khách của bên nào? <span aria-hidden="true">*</span></label><select id="guest-side" name="side" required><option value="">Chọn phía khách</option><option value="groom">Chú rể Xuân Tùng</option><option value="bride">Cô dâu Thuý Trang</option></select>
+        <label for="guest-side">Bạn là khách của bên nào? <span aria-hidden="true">*</span></label><select id="guest-side" name="side" required><option value="">Chọn phía khách</option><option value="groom">Chú rể Xuân Tùng</option><option value="bride">Cô dâu Thuỳ Trang</option></select>
         <label for="guest-relation">Bạn quen cô dâu/chú rể như thế nào? <span aria-hidden="true">*</span></label><input id="guest-relation" name="relation" maxlength="100" required aria-describedby="guest-relation-example" placeholder="Ví dụ: bạn học B1, niên khóa 2015–2018"><p class="guest-help" id="guest-relation-example">Thông tin này giúp phân biệt khách trùng tên, không dùng làm cách xưng hô trên thiệp. Ví dụ: cô ruột; bạn học B1, niên khóa 2015–2018; bạn đại học; đồng nghiệp công ty.</p>
         <label for="guest-attendance">Bạn có tham dự tiệc ngày 18/03/2027 không? <span aria-hidden="true">*</span></label><select id="guest-attendance" name="attendance" required><option value="">Chọn câu trả lời</option><option value="yes">Có, mình sẽ tham dự</option><option value="no">Sorry, mình bận mất rồi</option></select>
         <div class="guest-companion-choice"><label class="guest-checkbox-label" for="guest-companion"><input id="guest-companion" name="companion" type="checkbox" value="yes"><span>Có người đi kèm không?</span></label><p class="guest-help guest-companion-note">Không chọn nếu chỉ mình tham dự.</p></div>

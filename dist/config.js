@@ -2,7 +2,7 @@ window.WEDDING_DATA = {
   groomName: 'Nguyễn Xuân Tùng',
   brideName: 'Lê Thuỳ Trang',
   groomShortName: 'Xuân Tùng',
-  brideShortName: 'Thuý Trang',
+  brideShortName: 'Thuỳ Trang',
   receptionDate: '2027-03-18',
   weddingDate: '2027-03-19',
   timeZone: 'Asia/Ho_Chi_Minh',
