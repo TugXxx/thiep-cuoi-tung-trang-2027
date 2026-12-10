@@ -70,12 +70,15 @@ html.game-open,body.game-open{overflow:hidden;overscroll-behavior:none}.runner-d
 .runner-dialog[data-expanded="true"] .runner-header .runner-brand,
 .runner-dialog[data-expanded="true"] .runner-control-hint{display:none}
 .runner-dialog[data-expanded="true"] .runner-header-actions{margin-left:auto}
+.runner-panel .runner-instructions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px;text-align:left;color:#493e4d;font-size:14px;line-height:1.45}
+.runner-guide-main,.runner-guide-extras{display:grid;align-content:start;gap:8px;padding:12px 14px;border-radius:10px;background:#f4ecdf}
+.runner-guide-extras{background:#f8f0e7}
+.runner-panel .runner-instructions p{display:grid;gap:3px;margin:0}
+.runner-panel .runner-instructions p>strong{font-size:11px;letter-spacing:.08em;color:#762f40}
+.runner-panel .runner-instructions p>span{color:#423747}
 .runner-screen-tip{display:none}
-@media (pointer:coarse),(max-width:900px){
-  .runner-dialog[data-state="ready"] .runner-screen-tip:not([hidden]){
-    display:block;
-    margin-top:.6em;
-  }
-}
+@media (pointer:coarse),(max-width:900px){.runner-dialog[data-state="ready"] .runner-screen-tip:not([hidden]){display:block;grid-column:1/-1;padding:9px 12px;border-radius:8px;background:#fff7e9;color:#493e4d;font-weight:600}}
+@media(max-width:520px){.runner-panel .runner-instructions{grid-template-columns:1fr;gap:7px}.runner-guide-main,.runner-guide-extras{gap:6px;padding:9px 11px}}
+
 .runner-panel .runner-rank-target{color:#6d3046;font-weight:600;margin-bottom:12px}
 .runner-rotate{padding:max(28px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}
