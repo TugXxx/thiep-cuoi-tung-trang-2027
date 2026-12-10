@@ -10,9 +10,10 @@ const WEDDING = Object.freeze({
     'https://thiep-cuoi-19032027-91eccf.purelamp4.chatgpt.site',
     'https://tugxxx.github.io'
   ],
+  salutations: ["Ông","Bà","Bác","Cô","Dì","Chú","Cậu","Mợ","Dượng","Thím","Anh","Chị","Em","Cháu","Bạn"],
   maxPlayers: 20,
   leaseMs: 90000,
-  columns: ['Mã khách', 'Khóa phân biệt', 'Họ và tên', 'Phía khách', 'Quen biết / nhận diện', 'Tham dự tiệc 18/03', 'Số người', 'Lời chúc', 'Lần đầu xác nhận', 'Cập nhật', 'Điểm cao nhất (m)', 'Số lần né', 'Ngày lập kỷ lục', 'Mã nội dung biểu mẫu', 'Mã lượt chơi', 'Bắt đầu lượt', 'Đã lưu lượt', 'Giữ suất đến', 'Dự lễ 19/03']
+  columns: ['Mã khách', 'Khóa phân biệt', 'Họ và tên', 'Phía khách', 'Quen biết / nhận diện', 'Tham dự tiệc 18/03', 'Có người đi kèm', 'Lời chúc', 'Lần đầu xác nhận', 'Cập nhật', 'Điểm cao nhất (m)', 'Số lần né', 'Ngày lập kỷ lục', 'Mã nội dung biểu mẫu', 'Mã lượt chơi', 'Bắt đầu lượt', 'Đã lưu lượt', 'Giữ suất đến', 'Dự lễ 19/03', 'Cách xưng hô']
 });
 
 // Run this once in the editor before deploying. It preserves all existing responses.
@@ -37,7 +38,7 @@ function setupWedding() {
     sheet.getRange('K:L').setNumberFormat('0');
   }
   // Add only the new empty columns; preserve all existing guest rows.
-  sheet.getRange(1,18,1,2).setValues([WEDDING.columns.slice(17)]).setFontWeight('bold').setBackground('#eeeeee').setWrap(true);
+  sheet.getRange(1,18,1,2).setValues([WEDDING.columns.slice(17,19)]).setFontWeight('bold').setBackground('#eeeeee').setWrap(true);
   sheet.getRange('R:R').setNumberFormat('dd/MM/yyyy HH:mm:ss');
   sheet.setColumnWidth(19,200);
   // Checkboxes on empty rows materialize FALSE values and would make getLastRow()
@@ -60,9 +61,46 @@ function setupWedding() {
   let relation = form.getItems().find(item => item.getTitle() === 'Bạn quen cô dâu/chú rể như thế nào?');
   if (!relation) relation = form.addTextItem().setTitle('Bạn quen cô dâu/chú rể như thế nào?');
   relation.asTextItem().setHelpText('Ví dụ: cô ruột, dì, chú, bác; bạn học B1, khóa 2015–2018; bạn đại học; đồng nghiệp công ty… Ghi thêm lớp, khóa hoặc nơi quen để phân biệt người trùng tên.').setRequired(true);
+  setupWeddingGuestFields();
   properties.setProperty('WEDDING_READY','1');
   CacheService.getScriptCache().remove('leaderboard-v2');
   return {ok:true, sheet:sheet.getName(), questions:form.getItems().length};
+}
+
+/** Run once after saving the updated script, before deploying the new version. */
+function setupWeddingGuestFields() {
+  const lock=LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const book=SpreadsheetApp.openById(WEDDING.spreadsheet);
+    const sheet=book.getSheetByName(WEDDING.sheet);
+    sheet.getRange('G1').setValue('Có người đi kèm');
+    sheet.getRange('T1').setValue('Cách xưng hô').setFontWeight('bold').setBackground('#eeeeee').setWrap(true);
+    sheet.setColumnWidth(20,145);
+
+    const form=FormApp.openById(WEDDING.form);
+    const items=form.getItems();
+    let salutation=items.find(item=>item.getTitle()==='Cách xưng hô trên thiệp');
+    if(!salutation) salutation=form.addListItem().setTitle('Cách xưng hô trên thiệp');
+    salutation.asListItem().setChoiceValues(WEDDING.salutations).setRequired(false);
+    let companion=items.find(item=>item.getTitle()==='Có người đi kèm');
+    if(!companion) companion=form.addCheckboxItem().setTitle('Có người đi kèm');
+    companion.asCheckboxItem().setChoiceValues(['Có']).setRequired(false);
+    const legacyCount=items.find(item=>/^Tổng số người tham dự/.test(item.getTitle()));
+    if(legacyCount) form.deleteItem(legacyCount);
+    const description=form.getDescription();
+    const updated=description.replace('Số người tham dự tính cả bạn; nếu không dự, ghi 0.','Nếu có thêm một người đi cùng, hãy chọn ô Có người đi kèm.');
+    if(updated!==description) form.setDescription(updated);
+
+    const linked=book.getSheetByName('Khách xác nhận');
+    if(linked) {
+      const headers=linked.getRange(1,1,1,linked.getLastColumn()).getDisplayValues()[0];
+      const index=headers.findIndex(title=>/^Tổng số người tham dự/.test(title));
+      if(index>=0) linked.hideColumns(index+1);
+    }
+  } finally {
+    try { SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
+  }
 }
 
 function doGet(e) {
@@ -85,7 +123,7 @@ function weddingRpc(request) {
   if (request.action === 'leaderboard') return leaderboard_();
   if (request.action === 'directory') return directory_();
   if (request.action === 'claim') return claim_(request.data);
-  if (request.action === 'health') return {ok:true, version:4, maxPlayers:WEDDING.maxPlayers, maxGameSpeed:1000};
+  if (request.action === 'health') return {ok:true, version:5, maxPlayers:WEDDING.maxPlayers, maxGameSpeed:1000};
   const lock = LockService.getScriptLock();
   // Fail quickly rather than occupying Google's simultaneous-execution quota while waiting.
   if (!lock.tryLock(250)) throw new Error('WEDDING_BUSY');
@@ -125,10 +163,23 @@ function guest_(sheet,data,allowPlay) {
 }
 function register_(sheet,input) {
   input=input||{};
-  const data={name:text_(input.name,70,true),side:input.side,relation:text_(input.relation,100,true),attendance:input.attendance,count:Number(input.count),wish:text_(input.wish,1000,false)};
-  if (!['groom','bride'].includes(data.side) || !['yes','no'].includes(data.attendance) || !Number.isInteger(data.count) || data.count<0 || data.count>100 || (data.attendance==='yes' && data.count<1) || (data.attendance==='no' && data.count!==0)) throw new Error('Bạn kiểm tra lại phía khách và số người tham dự nhé.');
+  const salutation=text_(input.salutation,12,false);
+  if(salutation && !WEDDING.salutations.includes(salutation)) throw new Error('Bạn chọn lại cách xưng hô trên thiệp nhé.');
+  if(!['groom','bride'].includes(input.side) || !['yes','no'].includes(input.attendance)) {
+    throw new Error('Bạn kiểm tra lại phía khách và lựa chọn tham dự nhé.');
+  }
+  if(input.companion!=null && !['yes','no'].includes(input.companion)) throw new Error('Bạn kiểm tra lại lựa chọn người đi kèm nhé.');
+  const hasCompanion=input.companion==null ? Number(input.count)>1 : input.companion==='yes';
+  const data={
+    name:text_(input.name,70,true),
+    side:input.side,
+    relation:text_(input.relation,100,true),
+    attendance:input.attendance,
+    companion:input.attendance==='yes' && hasCompanion,
+    wish:text_(input.wish,1000,false),
+    salutation
+  };
   const key=hash_([data.name,data.side,data.relation].map(normalize_).join('|'));
-  const signature=hash_(JSON.stringify(data));
   const rows=rows_(sheet),now=new Date();
   let index=rows.findIndex(row=>row[1]===key);
   if(input.id || input.token) {
@@ -137,11 +188,18 @@ function register_(sheet,input) {
     index=ownIndex;
   }
   if(index<0 && rows.length>=5000)throw new Error('Danh sách khách đang đầy. Bạn liên hệ cô dâu hoặc chú rể giúp chúng mình nhé.');
-  let row=index<0?[Utilities.getUuid(),key,safe_(data.name),data.side,safe_(data.relation),data.attendance,data.count,safe_(data.wish),now,now,0,0,'','', '', '',false,'','Chưa đối chiếu']:rows[index];
+  const existing=index<0 ? null : rows[index];
+  data.salutation=data.salutation || existing?.[19] || '';
+  const signature=hash_(JSON.stringify(data));
+  const companionValue=data.attendance==='no' ? '' : (data.companion ? 'Có' : 'Không');
+  const row=existing || [
+    Utilities.getUuid(),key,safe_(data.name),data.side,safe_(data.relation),data.attendance,
+    companionValue,safe_(data.wish),now,now,0,0,'','','','',false,'','Chưa đối chiếu',data.salutation
+  ];
   // Same registration is idempotent; altered attendance/wishes create a normal new Form response.
   if(row[13]!==signature) {
     submitForm_(data);
-    row[1]=key;row[2]=safe_(data.name);row[3]=data.side;row[4]=safe_(data.relation);row[5]=data.attendance;row[6]=data.count;row[7]=safe_(data.wish);row[9]=now;row[13]=signature;
+    row[1]=key;row[2]=safe_(data.name);row[3]=data.side;row[4]=safe_(data.relation);row[5]=data.attendance;row[6]=companionValue;row[7]=safe_(data.wish);row[9]=now;row[13]=signature;row[19]=data.salutation;
     const targetRow=index<0?sheet.getLastRow()+1:index+2;
     if(targetRow>sheet.getMaxRows())sheet.insertRowsAfter(sheet.getMaxRows(),100);
     sheet.getRange(targetRow,1,1,WEDDING.columns.length).setValues([row]);
@@ -149,7 +207,7 @@ function register_(sheet,input) {
     CacheService.getScriptCache().remove('leaderboard-v2');
     CacheService.getScriptCache().remove('directory-v1');
   }
-  return {id:row[0],token:token_(row[0]),name:data.name,best:Number(row[10])||0};
+  return {id:row[0],token:token_(row[0]),name:data.name,salutation:data.salutation,best:Number(row[10])||0};
 }
 function submitForm_(data) {
   const form=FormApp.openById(WEDDING.form), response=form.createResponse();
@@ -157,7 +215,9 @@ function submitForm_(data) {
     const title=item.getTitle();let value;
     if(/^Họ và tên/.test(title))value=data.name;
     else if(/^Bạn có tham dự/.test(title))value=data.attendance==='yes'?'Có, mình sẽ tham dự':'Không, mình không tham dự';
-    else if(/^Tổng số người tham dự/.test(title))value=String(data.count);
+    else if(/^Tổng số người tham dự/.test(title))value=String(data.attendance==='no' ? 0 : (data.companion ? 2 : 1)); // Supports the previous form during rollout.
+    else if(title==='Cách xưng hô trên thiệp' && data.salutation)value=data.salutation;
+    else if(title==='Có người đi kèm' && data.companion)value=['Có'];
     else if(/^Lời chúc phúc/.test(title))value=data.wish;
     else if(title==='Bạn là khách của bên nào?')value=data.side==='groom'?'Chú rể Nguyễn Tùng':'Cô dâu Lê Trang';
     else if(title==='Bạn quen cô dâu/chú rể như thế nào?')value=data.relation;
@@ -165,6 +225,8 @@ function submitForm_(data) {
     if(item.getType()===FormApp.ItemType.TEXT)response.withItemResponse(item.asTextItem().createResponse(value));
     else if(item.getType()===FormApp.ItemType.PARAGRAPH_TEXT)response.withItemResponse(item.asParagraphTextItem().createResponse(value));
     else if(item.getType()===FormApp.ItemType.MULTIPLE_CHOICE)response.withItemResponse(item.asMultipleChoiceItem().createResponse(value));
+    else if(item.getType()===FormApp.ItemType.LIST)response.withItemResponse(item.asListItem().createResponse(value));
+    else if(item.getType()===FormApp.ItemType.CHECKBOX)response.withItemResponse(item.asCheckboxItem().createResponse(value));
   }
   response.submit();
 }
@@ -227,7 +289,7 @@ function claim_(input) {
   const row=rows_(sheet).find(row=>row[0]===id);
   if(!row)throw new Error('Tên này không còn trong danh sách. Bạn tải lại danh sách giúp chúng mình nhé.');
   // Selecting a name grants play access, without private RSVP data or edit authority.
-  return {id:row[0],token:token_(row[0],'play'),name:display_(row[2]),side:row[3],relation:display_(row[4]),best:Number(row[10])||0,mode:'returning',canEdit:false};
+  return {id:row[0],token:token_(row[0],'play'),name:display_(row[2]),side:row[3],relation:display_(row[4]),salutation:row[19]||'',best:Number(row[10])||0,mode:'returning',canEdit:false};
 }
 function namedActive_(sheet,exceptId) {return rows_(sheet).filter(row=>row[0] && row[0]!==exceptId && row[16]!==true && new Date(row[17]).getTime()>Date.now()).length;}
 function anonymousSlots_() {

@@ -1,17 +1,23 @@
 'use strict';
 (() => {
   const $=id=>document.getElementById(id);
-  const STORAGE='wedding-guest-v1';
-  const ANONYMOUS='wedding-anonymous-session-v1';
+  const STORAGE='wedding-guest-v2';
+  const ANONYMOUS='wedding-anonymous-session-v2';
   const endpoint=(window.WEDDING_DATA||{}).guestBackendUrl||'';
   const nonce=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');
   let profile=null, bridge=null, bridgeOrigin='', loading, bridgeFrame, sequence=0;
   const pending=new Map();
   try {
+    localStorage.removeItem('wedding-guest-v1');
+    localStorage.removeItem('wedding-score-pending-v1');
     const saved=JSON.parse(localStorage.getItem(STORAGE)||'null');
     if(saved && typeof saved.id==='string' && typeof saved.token==='string' && typeof saved.name==='string') profile=saved;
   }catch(_){}
-  try{const anon=JSON.parse(sessionStorage.getItem(ANONYMOUS)||'null');if(anon&&anon.mode==='anonymous')profile=anon;}catch(_){}
+  try {
+    sessionStorage.removeItem('wedding-anonymous-session-v1');
+    const anon=JSON.parse(sessionStorage.getItem(ANONYMOUS)||'null');
+    if(anon&&anon.mode==='anonymous')profile=anon;
+  }catch(_){} 
   const isAnonymous=()=>profile?.mode==='anonymous';
   const mayEdit=()=>profile&&!isAnonymous()&&profile.canEdit!==false;
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -121,7 +127,7 @@
     try {
       const result=await rpc('register',{...data,...(mayEdit()?{id:profile.id,token:profile.token}:{})});
       if(!result || !result.id || !result.token)throw new Error('Chưa nhận được xác nhận. Bạn thử lại giúp chúng mình nhé.');
-      rememberProfile({...result,...data,canEdit:true,mode:'registered'});
+      rememberProfile({...data,...result,canEdit:true,mode:'registered'});
       showInvitation();
     }catch(error){$('guest-error').textContent=error.message;$('guest-error').hidden=false;}
     finally{$('guest-submit').disabled=false;$('guest-submit').textContent='Gửi lời hẹn và mở thiệp';}
@@ -152,19 +158,29 @@
   }
   async function choosePerson(person) {
     if(choosing)return;
-    const selectedSalutation=$('guest-return-salutation').value;
-    if(!selectedSalutation){$('guest-return-salutation').reportValidity();$('guest-return-salutation').focus();return;}
+    const salutationSelect=$('guest-return-salutation');
     choosing=true;renderDirectory();$('guest-return-error').hidden=true;
     try{
       let next=await rpc('claim',{id:person.id});
-      try{const saved=JSON.parse(localStorage.getItem(STORAGE)||'null');if(saved?.id===next.id&&saved.canEdit!==false)next={...saved,name:next.name,side:next.side,relation:next.relation,best:next.best};}catch(_){}
-      next.salutation=next.salutation||selectedSalutation;
+      let saved=null;
+      try{saved=JSON.parse(localStorage.getItem(STORAGE)||'null');}catch(_){}
+      const sameGuest=saved?.id===next.id;
+      const salutation=next.salutation||(sameGuest?saved.salutation:'')||salutationSelect.value;
+      if(!salutation){
+        salutationSelect.reportValidity();
+        salutationSelect.focus();
+        return;
+      }
+      if(sameGuest&&saved.canEdit!==false) {
+        next={...saved,name:next.name,side:next.side,relation:next.relation,best:next.best};
+      }
+      next.salutation=salutation;
       rememberProfile(next);showInvitation();
     }catch(error){$('guest-return-error').textContent=error.message;$('guest-return-error').hidden=false;}
     finally{choosing=false;renderDirectory();}
   }
   $('guest-choose-returning').addEventListener('click',()=>{
-    $('guest-form').hidden=true;$('guest-returning-panel').hidden=false;$('guest-directory-search').value='';$('guest-return-salutation').value=profile?.salutation||'';
+    $('guest-form').hidden=true;$('guest-returning-panel').hidden=false;$('guest-directory-search').value='';$('guest-return-salutation').value='';
     loadDirectory();$('guest-directory-search').focus({preventScroll:true});
   });
   $('guest-directory-search').addEventListener('input',()=>{directoryLimit=100;renderDirectory();});
@@ -199,7 +215,7 @@
     }catch(_){$('leaderboard-status').textContent='Chưa tải được bảng điểm. Bạn bấm Cập nhật để thử lại nhé.';}
   }
   $('leaderboard-refresh').addEventListener('click',loadLeaderboard);
-  const OUTBOX='wedding-score-pending-v1';
+  const OUTBOX='wedding-score-pending-v2';
   let pendingScore=null,flushingScore=null;
   try{pendingScore=JSON.parse(localStorage.getItem(OUTBOX)||'null');}catch(_){}
   async function flushScore() {
