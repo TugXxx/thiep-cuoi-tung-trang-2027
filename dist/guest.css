@@ -17,3 +17,5 @@
 .guest-entry-prompt{margin:20px 0 8px;color:var(--wine);font-size:14px;font-weight:600;line-height:1.5}.guest-entry-actions .button,.guest-entry-actions .guest-secondary{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;min-height:88px}.guest-option-title{font-size:14px;font-weight:600;line-height:1.35}.guest-option-note{font-size:11px;font-weight:400;line-height:1.35;opacity:.88}@media(max-width:480px){.guest-entry-actions .button{min-height:66px}.guest-entry-actions .guest-secondary{min-height:88px;padding:9px 7px}.guest-option-title{font-size:13px}.guest-option-note{font-size:10px}}
 
 .guest-shell select#guest-salutation,.guest-shell select#guest-return-salutation{margin-bottom:7px}.guest-entry-prompt{margin-top:20px}
+
+.guest-shell .guest-checkbox-label{display:flex;align-items:center;gap:11px;margin:16px 0 0;font-weight:500;cursor:pointer}.guest-shell .guest-checkbox-label input{width:20px;height:20px;min-height:20px;flex:0 0 20px;margin:0;padding:0;accent-color:var(--wine)}.guest-companion-note{margin:4px 0 14px 31px}

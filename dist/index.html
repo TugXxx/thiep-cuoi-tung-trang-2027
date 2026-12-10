@@ -14,11 +14,11 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css?v=12">
   <link rel="stylesheet" href="./runner.css?v=20">
-  <link rel="stylesheet" href="./guest.css?v=18">
+  <link rel="stylesheet" href="./guest.css?v=19">
   <script src="./config.js?v=12" defer></script>
   <script src="./music.js?v=12" defer></script>
   <script src="./app.js?v=13" defer></script>
-  <script src="./guest.js?v=14" defer></script>
+  <script src="./guest.js?v=15" defer></script>
   <script src="./runner-engine.js?v=22" defer></script>
   <script src="./game-assets.js?v=12" defer></script>
   <script src="./runner.js?v=22" defer></script>
@@ -202,7 +202,7 @@
         <label for="guest-side">Bạn là khách của bên nào? <span aria-hidden="true">*</span></label><select id="guest-side" name="side" required><option value="">Chọn phía khách</option><option value="groom">Chú rể Nguyễn Tùng</option><option value="bride">Cô dâu Lê Trang</option></select>
         <label for="guest-relation">Bạn quen cô dâu/chú rể như thế nào? <span aria-hidden="true">*</span></label><input id="guest-relation" name="relation" maxlength="100" required aria-describedby="guest-relation-example" placeholder="Ví dụ: bạn học B1, niên khóa 2015–2018"><p class="guest-help" id="guest-relation-example">Thông tin này giúp phân biệt khách trùng tên, không dùng làm cách xưng hô trên thiệp. Ví dụ: cô ruột; bạn học B1, niên khóa 2015–2018; bạn đại học; đồng nghiệp công ty.</p>
         <label for="guest-attendance">Bạn có tham dự tiệc ngày 18/03/2027 không? <span aria-hidden="true">*</span></label><select id="guest-attendance" name="attendance" required><option value="">Chọn câu trả lời</option><option value="yes">Có, mình sẽ tham dự</option><option value="no">Sorry, mình bận mất rồi</option></select>
-        <label for="guest-count">Tổng số người tham dự, tính cả bạn <span aria-hidden="true">*</span></label><input id="guest-count" name="count" type="number" min="0" max="100" step="1" inputmode="numeric" required placeholder="Không tham dự thì ghi 0">
+        <div class="guest-companion-choice"><label class="guest-checkbox-label" for="guest-companion"><input id="guest-companion" name="companion" type="checkbox" value="yes"><span>Có người đi kèm không?</span></label><p class="guest-help guest-companion-note">Không chọn nếu chỉ mình tham dự.</p></div>
         <label for="guest-wish">Lời chúc phúc <span class="guest-optional">(không bắt buộc)</span></label><textarea id="guest-wish" name="wish" rows="2" maxlength="1000" placeholder="Gửi chút yêu thương tới hai đứa…"></textarea>
         <p class="guest-privacy">Danh sách chọn lại tên có họ tên, phía khách và thông tin quen biết để phân biệt người trùng tên. Thông tin dự tiệc và lời chúc được gửi cho hai bạn.</p>
         <p id="guest-error" class="guest-error" role="alert" hidden></p><p class="guest-entry-prompt">Chọn 1 trong 3 cách dưới đây để mở thiệp:</p><div class="guest-entry-actions" id="guest-entry-actions"><button id="guest-submit" type="submit" class="button button-primary"><span class="guest-option-title">Gửi lời hẹn và mở thiệp</span><span class="guest-option-note">Dành cho khách lần đầu.</span></button><button id="guest-choose-returning" type="button" class="guest-secondary"><span class="guest-option-title">Chọn tên để ghi điểm</span><span class="guest-option-note">Đã gửi lời hẹn, muốn chơi game nhận quà.</span></button><button id="guest-choose-anonymous" type="button" class="guest-secondary"><span class="guest-option-title">Chơi thử, không lưu điểm</span><span class="guest-option-note">Không lên bảng xếp hạng, không nhận quà.</span></button></div><aside class="guest-game-banner" aria-label="Mini game có thưởng"><span class="guest-game-banner-shine" aria-hidden="true"></span><span class="guest-game-banner-kicker">MINI GAME CÓ THƯỞNG</span><p class="guest-game-banner-title">Đua điểm rinh quà <strong>NGAY!</strong></p></aside><button id="guest-edit-cancel" type="button" class="guest-edit-button" hidden>Giữ thông tin hiện tại</button>

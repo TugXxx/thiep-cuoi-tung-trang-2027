@@ -100,27 +100,23 @@
     if(!mayEdit())return;
     showForm();
     for(const [key,value] of Object.entries(profile||{})) {
-      const input=$('guest-form').elements.namedItem(key);if(input)input.value=String(value);
+      const input=$('guest-form').elements.namedItem(key);if(input){if(input.type==='checkbox')input.checked=value==='yes';else input.value=String(value);}
     }
     $('guest-edit-cancel').hidden=false;$('guest-submit').textContent='Cập nhật lời hẹn';
     $('guest-dialog').showModal();
   });
   $('guest-edit-cancel').addEventListener('click',()=>$('guest-dialog').close());
   $('guest-attendance').addEventListener('change',()=>{
-    if($('guest-attendance').value==='no')$('guest-count').value='0';
-    else if($('guest-count').value==='0')$('guest-count').value='1';
-    $('guest-count').setCustomValidity('');
+    const companion=$('guest-companion');
+    if($('guest-attendance').value==='no'){companion.checked=false;companion.disabled=true;}
+    else companion.disabled=false;
   });
-  $('guest-count').addEventListener('input',()=>$('guest-count').setCustomValidity(''));
   $('guest-form').addEventListener('submit',async event=>{
     event.preventDefault();
     const form=event.currentTarget;
     const data=Object.fromEntries(new FormData(form));
-    data.name=data.name.trim();data.relation=data.relation.trim();data.wish=data.wish.trim();data.count=Number(data.count);
+    data.name=data.name.trim();data.relation=data.relation.trim();data.wish=data.wish.trim();data.companion=$('guest-companion').checked?'yes':'no';data.count=data.attendance==='no'?0:data.companion==='yes'?2:1;
     if(!data.name || !data.relation){$('guest-error').textContent='Bạn điền tên và thông tin quen biết giúp chúng mình nhé.';$('guest-error').hidden=false;return;}
-    if((data.attendance==='no' && data.count!==0)||(data.attendance==='yes' && data.count<1)) {
-      $('guest-count').setCustomValidity(data.attendance==='no'?'Không tham dự thì ghi 0 nhé.':'Tính cả bạn thì cần ít nhất 1 người nhé.');$('guest-count').reportValidity();return;
-    }
     $('guest-submit').disabled=true;$('guest-submit').textContent='Đang gửi lời hẹn…';$('guest-error').hidden=true;
     try {
       const result=await rpc('register',{...data,...(mayEdit()?{id:profile.id,token:profile.token}:{})});
