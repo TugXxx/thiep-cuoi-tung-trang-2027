@@ -169,9 +169,10 @@
   }
 
   function scrollGallery(direction) {
-    const [first, second] = galleryGrid.children;
-    if (!second) return;
-    const distance = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    const first = galleryGrid.firstElementChild;
+    if (!first) return;
+    const gap = parseFloat(window.getComputedStyle(galleryGrid).columnGap) || 0;
+    const distance = first.getBoundingClientRect().width + gap;
     galleryGrid.scrollBy({left: direction * distance, behavior: motionReduced ? 'auto' : 'smooth'});
   }
 
